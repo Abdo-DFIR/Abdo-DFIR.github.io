@@ -5,7 +5,7 @@ category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious command execution, reconstruct process relationships, and uncover potentially malicious activities.
 tags: [Threat Hunting, PowerShell, Suspicious Execution]
 tools: [Splunk, SPL, Sysmon, PowerShell, MITRE ATT&CK, Virustotal]
-attack: [T1059, T1059.001, CAR-2014-04-003]
+attack: [T1059.001, CAR-2014-04-003]
 labSource:  SOC 201 Lab (TCM Security)   
 labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
