@@ -6,6 +6,8 @@ summary: A threat-hunting investigation using Splunk to identify suspicious defe
 tags: [Threat Hunting, Suspicious Execution, Defense Evasion]
 tools: [Splunk, SPL, Sysmon, Powershell, MITRE ATT&CK]
 attack: [ TT1685.005, CAR-2021-01-003]
+labSource:  SOC 201 Lab (TCM Security)   
+labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 ## Scenario

@@ -159,12 +159,19 @@ function loadCollection(dir, urlDir) {
     if (!data.title) throw new Error(`${dir}/${f}: front matter needs a title`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date || '')) throw new Error(`${dir}/${f}: date must look like 2026-10-12`);
     if (!data.summary) console.warn(`warning: ${dir}/${f} has no summary`);
+    const labSourceUrl = data.labSourceUrl || '';
+    if (labSourceUrl) {
+      let parsedLabSourceUrl;
+      try { parsedLabSourceUrl = new URL(labSourceUrl); }
+      catch { throw new Error(`${dir}/${f}: labSourceUrl must be a valid HTTPS URL`); }
+      if (parsedLabSourceUrl.protocol !== 'https:') throw new Error(`${dir}/${f}: labSourceUrl must be a valid HTTPS URL`);
+    }
     const slug = data.slug || f.replace(/\.md$/, '');
     const words = body.split(/\s+/).filter(Boolean).length;
     out.push({
       title: data.title, date: data.date, category: data.category || 'General', summary: data.summary || '',
-      tags: data.tags || [], tools: data.tools || [], attack: data.attack || [], sample: !!data.sample,
-      source: data.source || '', body, slug, url: `${urlDir}/${slug}/`, readMin: Math.max(1, Math.round(words / 200)),
+      tags: data.tags || [], tools: data.tools || [], attack: data.attack || [], labSource: data.labSource || '', labSourceUrl,
+      sample: !!data.sample, source: data.source || '', body, slug, url: `${urlDir}/${slug}/`, readMin: Math.max(1, Math.round(words / 200)),
     });
   }
   return out.sort((a, b) => b.date.localeCompare(a.date));
@@ -245,16 +252,23 @@ ${body}
 }
 
 const sampleBadge = (e) => (cfg.showSampleNotes && e.sample ? '<span class="sample-badge">Sample</span>' : '');
-const searchText = (e) => esc([e.title, e.summary, e.category, ...e.tags, ...e.tools, ...e.attack].join(' ').toLowerCase());
+const searchText = (e) => esc([e.title, e.summary, e.category, ...e.tags, ...e.tools, ...e.attack, ...(e.labSource ? [e.labSource] : [])].join(' ').toLowerCase());
+const labSourceLine = (e) => {
+  if (!e.labSource) return '';
+  const tag = e.labSourceUrl ? 'a' : 'p';
+  const link = e.labSourceUrl ? ` href="${esc(e.labSourceUrl)}" target="_blank" rel="noopener noreferrer"` : '';
+  return `<${tag} class="lab-source"${link}><span class="lab-source-label">Source:</span><span class="lab-source-value">${esc(e.labSource)}</span></${tag}>`;
+};
 
 function caseCard(e, base, isCtf = false) {
   const ids = e.attack.map((a) => a.split(' ')[0]);
-  return `<a class="case${isCtf ? ' ctf-case' : ''}" href="${base}${e.url}" data-tags="${esc(e.tags.join(','))}" data-text="${searchText(e)}">
+  return `<article class="case${isCtf ? ' ctf-case' : ''}" data-tags="${esc(e.tags.join(','))}" data-text="${searchText(e)}">
   <div class="meta"><span>${isCtf ? '<span class="challenge-label">CTF CHALLENGE</span> ' : ''}${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
-  <h3>${esc(e.title)}</h3>
+  <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
+  ${labSourceLine(e)}
   <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${ids.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
-</a>`;
+</article>`;
 }
 function entryRow(e, base) {
   return `<a class="row" href="${base}${e.url}" data-tags="${esc(e.tags.join(','))}" data-text="${searchText(e)}">
@@ -382,13 +396,14 @@ function articlePage(e, { dir, active, indexLabel, all }) {
     ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>${heads.map((h, i) => `<li><a href="#${h.id}"${i === 0 ? ' class="on"' : ''}>${h.text}</a></li>`).join('')}</ol></aside>`
     : '';
   const more = all.filter((x) => x !== e).slice(0, 3);
-  const kicker = [`<span class="cat">${esc(e.category)}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
+  const kicker = [`<span class="cat">${esc(e.category)}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source && !e.labSource ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
   const body = `<article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="${base}${dir}/index.html">← ${esc(indexLabel)}</a>
   <div class="kicker">${kicker}</div>
   <h1>${esc(e.title)}</h1>
   <p class="summary">${esc(e.summary)}</p>
+  ${labSourceLine(e)}
   <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${e.attack.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
 </div></section>
 <div class="layout${toc ? '' : ' no-toc'}"><div class="wrap">

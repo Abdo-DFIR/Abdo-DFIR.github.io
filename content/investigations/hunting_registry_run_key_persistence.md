@@ -6,6 +6,8 @@ summary: A threat-hunting investigation using Splunk to identify suspicious Regi
 tags: [Threat Hunting, Windows Registry, Persistence]
 tools: [Splunk, SPL, Sysmon, MITRE ATT&CK]
 attack: [T1547.001, CAR-2013-01-002]
+labSource:  SOC 201 Lab (TCM Security)   
+labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 ## Scenario
@@ -148,7 +150,13 @@ Shortly after, `reg.exe` added the `Updater` value to the Registry Run key, conf
 Both events showed `cmd.exe` as the parent command line, indicating that both `PowerShell` and `reg.exe` were launched by a command prompt process.
 
 I also investigated the related PIDs and PPIDs to identify the parent-child process relationships and reconstruct the execution chain.
-
+```SPL
+index="aa15cbf9" 
+    source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" 
+    EventID=1 "dghelper.dll"
+    | table _time, CommandLine, ParentCommandLine, ProcessId, ParentProcessId
+    | sort - _time
+```
 ![Process execution](<assets/investigations/Hunting Registry Run Key Persistence/3.png>)
 At this point, we reached the same finding discussed in the previous investigation: `cmd.exe (PID 3916)` was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable `C:\Windows\THybZSNv.exe`.<br>
