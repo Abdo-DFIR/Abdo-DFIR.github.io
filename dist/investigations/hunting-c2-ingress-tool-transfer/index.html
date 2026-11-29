@@ -46,7 +46,7 @@
 <div class="layout"><div class="wrap">
   <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#reconstructed-process-execution-tree">Reconstructed Process Execution Tree</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
   <div class="prose"><h2 id="scenario">Scenario</h2>
-<p>Following the suspicious activities identified during the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/">previous investigation</a>,
+<p>Following the suspicious activities identified during the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>,
 we suspect the attacker may be establishing <strong>Command and Control (C2)</strong> communication with the compromised Windows endpoint to remotely interact with the system.<br></p>
 <p>The investigation focuses on identifying suspicious network connections, LOLBAS utilities used to transfer files, and file system artifacts related to downloaded tools and payloads.</p>
 <h2 id="environment-tools">Environment &amp; Tools</h2>
@@ -76,7 +76,7 @@ we suspect the attacker may be establishing <strong>Command and Control (C2)</st
 <li>Identify suspicious communications and related file creation.</li>
 </ul>
 </div><h2 id="hunting-analysis">Hunting &amp; Analysis</h2>
-<p>In the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/">previous investigation</a>,
+<p>In the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>,
 we identified suspicious activity involving Windows utilities. We will use these findings as a starting point for this investigation.<br>
 Adversaries may use <strong>Living off the Land Binaries</strong> techniques to abuse legitimate Windows utilities and reduce the chances of detection.
 This hunt consists of two stages:</p>

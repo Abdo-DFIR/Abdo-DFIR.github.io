@@ -112,7 +112,8 @@ marked.use({
     link({ href, title, tokens }) {
       const text = this.parser.parseInline(tokens);
       const ext = /^https?:/.test(href);
-      return `<a href="${esc(fixUrl(href))}"${title ? ` title="${esc(title)}"` : ''}${ext ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
+      const newTab = ext || href.startsWith('/investigations/');
+      return `<a href="${esc(fixUrl(href))}"${title ? ` title="${esc(title)}"` : ''}${newTab ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>`;
     },
   },
 });
