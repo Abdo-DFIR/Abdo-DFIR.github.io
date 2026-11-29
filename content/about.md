@@ -18,4 +18,9 @@ Borg El Arab Technological University (BATU)
 - **Technical Research:** Forensic artifact analysis, investigative methodologies.
 
 ## Career Development
+
+
+
+
+fdgdfgdf
 I'm continuously developing my skills in Digital Forensics, Incident Response, and Threat Hunting to become a well-rounded cybersecurity professional with strong defensive capabilities.
