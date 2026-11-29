@@ -12,7 +12,7 @@ labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 ## Scenario
-Following the suspicious activities identified during the [previous investigation](https://abdo-dfir.github.io/portfolio/investigations/hunting_suspicious_command_execution_artifacts/), 
+Following the suspicious activities identified during the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/),
 we suspect the attacker may be establishing **Command and Control (C2)** communication with the compromised Windows endpoint to remotely interact with the system.<br>
 
 The investigation focuses on identifying suspicious network connections, LOLBAS utilities used to transfer files, and file system artifacts related to downloaded tools and payloads.
@@ -39,7 +39,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 :::
 
 ## Hunting & Analysis
-In the [previous investigation](https://abdo-dfir.github.io/portfolio/investigations/hunting_suspicious_command_execution_artifacts/),
+In the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/),
 we identified suspicious activity involving Windows utilities. We will use these findings as a starting point for this investigation.<br>
 Adversaries may use **Living off the Land Binaries** techniques to abuse legitimate Windows utilities and reduce the chances of detection.
 This hunt consists of two stages:

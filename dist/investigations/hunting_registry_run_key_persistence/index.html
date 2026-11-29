@@ -207,7 +207,7 @@ Both events showed <code>cmd.exe</code> as the parent command line, indicating t
 <p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/3.png" alt="Process execution" loading="lazy" width="1875" height="154"></figure>
 At this point, we reached the same finding discussed in the previous investigation: <code>cmd.exe (PID 3916)</code> was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable <code>C:\Windows\THybZSNv.exe</code>.<br></p>
-<p>The execution chain and activities associated with this process were previously investigated and documented in the <a href="https://abdo-dfir.github.io/portfolio/investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>.</p>
+<p>The execution chain and activities associated with this process were previously investigated and documented in the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/"><strong>previous investigation</strong></a>.</p>
 <h2 id="reconstructed-process-execution-trees">Reconstructed Process Execution Trees</h2>
 <div class="code"><div class="cap"><span>text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>services.exe (PID 728)
 └── THybZSNv.exe (PID 10228)
