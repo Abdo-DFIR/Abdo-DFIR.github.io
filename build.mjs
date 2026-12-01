@@ -254,10 +254,11 @@ ${body}
 
 const sampleBadge = (e) => (cfg.showSampleNotes && e.sample ? '<span class="sample-badge">Sample</span>' : '');
 const searchText = (e) => esc([e.title, e.summary, e.category, ...e.tags, ...e.tools, ...e.attack, ...(e.labSource ? [e.labSource] : [])].join(' ').toLowerCase());
-const labSourceLine = (e) => {
+const labSourceLine = (e, clickable = true) => {
   if (!e.labSource) return '';
-  const tag = e.labSourceUrl ? 'a' : 'p';
-  const link = e.labSourceUrl ? ` href="${esc(e.labSourceUrl)}" target="_blank" rel="noopener noreferrer"` : '';
+  const linked = clickable && e.labSourceUrl;
+  const tag = linked ? 'a' : 'p';
+  const link = linked ? ` href="${esc(e.labSourceUrl)}" target="_blank" rel="noopener noreferrer"` : '';
   return `<${tag} class="lab-source"${link}><span class="lab-source-label">Source:</span><span class="lab-source-value">${esc(e.labSource)}</span></${tag}>`;
 };
 
@@ -267,7 +268,7 @@ function caseCard(e, base, isCtf = false) {
   <div class="meta"><span>${isCtf ? '<span class="challenge-label">CTF CHALLENGE</span> ' : ''}${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
   <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
-  ${labSourceLine(e)}
+  ${labSourceLine(e, false)}
   <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${ids.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
 </article>`;
 }
