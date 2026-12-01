@@ -268,7 +268,7 @@ function caseCard(e, base, isCtf = false) {
   <div class="meta"><span>${isCtf ? '<span class="challenge-label">CTF CHALLENGE</span> ' : ''}${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
   <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
-  ${labSourceLine(e, false)}
+  ${labSourceLine(e)}
   <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${ids.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
 </article>`;
 }
