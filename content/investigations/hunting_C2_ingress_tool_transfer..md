@@ -1,5 +1,5 @@
 ---
-title: Hunting C2 Ingress Tool Transfer.
+title: Hunting C2 Ingress Tool Transfer
 slug: hunting-c2-ingress-tool-transfer
 date: 2026-11-25 
 category: Threat Hunting
