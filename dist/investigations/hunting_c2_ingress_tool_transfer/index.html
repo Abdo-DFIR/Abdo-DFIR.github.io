@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hunting Suspicious C2 Communication (Ingress Tool Transfer) | Abdelrhman Mohamed</title>
+<title>Hunting C2 Ingress Tool Transfer | Abdelrhman Mohamed</title>
 <meta name="description" content="A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.">
-<meta property="og:title" content="Hunting Suspicious C2 Communication (Ingress Tool Transfer) | Abdelrhman Mohamed">
+<meta property="og:title" content="Hunting C2 Ingress Tool Transfer | Abdelrhman Mohamed">
 <meta property="og:description" content="A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.">
 <meta name="theme-color" content="#0d1117">
-<link rel="canonical" href="https://abdo-dfir.github.io/investigations/hunting_suspicious_c2_ingress_tool_transfer/">
+<link rel="canonical" href="https://abdo-dfir.github.io/investigations/hunting_c2_ingress_tool_transfer/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Abdelrhman Mohamed">
-<meta property="og:url" content="https://abdo-dfir.github.io/investigations/hunting_suspicious_c2_ingress_tool_transfer/">
+<meta property="og:url" content="https://abdo-dfir.github.io/investigations/hunting_c2_ingress_tool_transfer/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +38,7 @@
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../investigations/index.html">← Investigations</a>
   <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-11-25">Nov 2026</time><span>7 min read</span></div>
-  <h1>Hunting Suspicious C2 Communication (Ingress Tool Transfer)</h1>
+  <h1>Hunting C2 Ingress Tool Transfer</h1>
   <p class="summary">A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</p>
   <a class="lab-source" href="https://tcm-sec.com/academy/security-operations-soc-201/" target="_blank" rel="noopener noreferrer"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Lab (TCM Security)</span></a>
   <div class="tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">Powershell</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag att">T1105</span></div>

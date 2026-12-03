@@ -1,6 +1,6 @@
 ---
-title: Hunting Suspicious C2 Communication (Ingress Tool Transfer)
-slug: hunting_suspicious_c2_ingress_tool_transfer
+title: Hunting C2 Ingress Tool Transfer
+slug: hunting_c2_ingress_tool_transfer
 date: 2026-11-25 
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint. 
