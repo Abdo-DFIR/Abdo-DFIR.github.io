@@ -51,11 +51,11 @@ we suspect the attacker may be establishing <strong>Command and Control (C2)</st
 The investigation focuses on identifying suspicious network connections, LOLBAS utilities used to transfer files, and file system artifacts related to downloaded tools and payloads.</p>
 <h2 id="key-findings">Key Findings</h2>
 <div class="callout"><span class="callout-label">Key Findings</span><ul>
-<li>Suspicious download activity was identified on <code>WKS-4F1D.avongate.local</code>.</li>
+<li>Suspicious network activity involving <code>powershell.exe</code> communicating with <code>10.0.2.6</code> over port <code>80</code> was identified.</li>
 <li><code>powershell.exe</code> and <code>certutil.exe</code> were used to download <code>dghelper.dll</code> and <code>mimi.exe</code>.</li>
-<li>Both downloads referenced the internal IP <code>10.0.2.6</code>.</li>
-<li>Sysmon Event IDs <code>1</code> and <code>11</code> confirmed process and file creation activity.</li>
-<li>The activity supports <a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK technique</a></li>
+<li>Both files were created in <code>C:\Windows\SysWOW64\</code>.</li>
+<li><code>mimi.exe</code> was executed under the <code>NT AUTHORITY\SYSTEM</code> account.</li>
+<li>A registry Run key named <code>Updater</code> was configured to launch <code>dghelper.dll</code> using <code>rundll32.exe</code>.</li>
 </ul>
 </div><h2 id="environment-tools">Environment &amp; Tools</h2>
 <ul>

@@ -19,11 +19,11 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 
 ## Key Findings
 :::callout Key Findings
-- Suspicious download activity was identified on `WKS-4F1D.avongate.local`.
+- Suspicious network activity involving `powershell.exe` communicating with `10.0.2.6` over port `80` was identified.
 - `powershell.exe` and `certutil.exe` were used to download `dghelper.dll` and `mimi.exe`.
-- Both downloads referenced the internal IP `10.0.2.6`.
-- Sysmon Event IDs `1` and `11` confirmed process and file creation activity.
-- The activity supports [MITRE ATT&CK technique](https://attack.mitre.org/techniques/T1105/)
+- Both files were created in `C:\Windows\SysWOW64\`.
+- `mimi.exe` was executed under the `NT AUTHORITY\SYSTEM` account.
+- A registry Run key named `Updater` was configured to launch `dghelper.dll` using `rundll32.exe`.
 :::
 
 ## Environment & Tools
