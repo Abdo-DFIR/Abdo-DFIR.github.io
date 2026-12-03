@@ -1,5 +1,5 @@
 ---
-title: Hunting C2 Ingress Tool Transfer
+title: Hunting Suspicious C2 Communication & Ingress Tool Transfer
 slug: hunting-c2-ingress-tool-transfer
 date: 2026-11-25 
 category: Threat Hunting
@@ -11,6 +11,7 @@ labSource:  SOC 201 Lab (TCM Security)
 labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
+
 ## Scenario
 Following the suspicious activities identified during the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/),
 we suspect the attacker may be establishing **Command and Control (C2)** communication with the compromised Windows endpoint to remotely interact with the system.<br>
