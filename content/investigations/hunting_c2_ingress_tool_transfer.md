@@ -20,6 +20,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 ## Key Findings
 :::callout Key Findings
 - Suspicious network activity involving `powershell.exe` communicating with `10.0.2.6` over port `80` was identified.
+- Both downloads referenced the internal IP `10.0.2.6`, which may have been used by the attacker to host and deliver the files.
 - `powershell.exe` and `certutil.exe` were used to download `dghelper.dll` and `mimi.exe`.
 - Both files were created in `C:\Windows\SysWOW64\`.
 - `mimi.exe` was executed under the `NT AUTHORITY\SYSTEM` account.
