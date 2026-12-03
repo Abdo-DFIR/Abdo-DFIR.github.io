@@ -206,6 +206,7 @@ cmd.exe (PID 3916)
 |---|---|---|
 | Affected Host | `WKS-4F1D.avongate.local` | Windows endpoint |
 | Source IP | `10.0.2.6` | Internal IP address; identity and role unconfirmed |
+| Network Port | `80/TCP` | HTTP connection to `10.0.2.6` |
 | Download Utility | `powershell.exe` | Used `Invoke-WebRequest` to retrieve `dghelper.dll` |
 | Download Utility | `certutil.exe` | Used `-urlcache -split -f` to retrieve `mimi.exe` |
 | Downloaded File | `dghelper.dll` | Created under `C:\Windows\SysWOW64` |
