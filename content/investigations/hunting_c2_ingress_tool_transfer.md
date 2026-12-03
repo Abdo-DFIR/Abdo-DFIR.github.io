@@ -194,7 +194,6 @@ cmd.exe (PID 3916)
 
 
 ## Response actions
-Based on the findings, the following actions are recommended:
 - Isolate the affected endpoint and follow the organization's incident response procedures.
 - Identify the role of the internal IP address `10.0.2.6`.
 - Review network traffic for suspicious communication.
