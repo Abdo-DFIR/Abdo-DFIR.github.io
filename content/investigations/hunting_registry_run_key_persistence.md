@@ -1,5 +1,6 @@
 ---
 title: Hunting Registry Run Key Persistence
+slug: hunting-registry-run-key-persistence
 date: 2026-11-17
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.

@@ -9,10 +9,10 @@
 <meta property="og:title" content="Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer | Abdelrhman Mohamed">
 <meta property="og:description" content="A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.">
 <meta name="theme-color" content="#0d1117">
-<link rel="canonical" href="https://abdo-dfir.github.io/investigations/hunting_suspicious_c2_activity_ingress_tool_transfer/">
+<link rel="canonical" href="https://abdo-dfir.github.io/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Abdelrhman Mohamed">
-<meta property="og:url" content="https://abdo-dfir.github.io/investigations/hunting_suspicious_c2_activity_ingress_tool_transfer/">
+<meta property="og:url" content="https://abdo-dfir.github.io/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -223,6 +223,11 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 <td>Internal IP address; identity and role unconfirmed</td>
 </tr>
 <tr>
+<td>Network Port</td>
+<td><code>80/TCP</code></td>
+<td>HTTP connection to <code>10.0.2.6</code></td>
+</tr>
+<tr>
 <td>Download Utility</td>
 <td><code>powershell.exe</code></td>
 <td>Used <code>Invoke-WebRequest</code> to retrieve <code>dghelper.dll</code></td>
@@ -271,17 +276,17 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 </article>
 <section class="more"><div class="wrap">
   <div class="head"><h2 class="sec-title">More investigations</h2><a class="more-link" href="../../investigations/index.html">See all →</a></div>
-  <div class="list"><a class="row" href="../../investigations/hunting_registry_run_key_persistence/" data-tags="Threat Hunting,Windows Registry,Persistence" data-text="hunting registry run key persistence a threat-hunting investigation using splunk to identify suspicious registry run key modifications and potential persistence activity. threat hunting threat hunting windows registry persistence splunk spl sysmon mitre att&amp;ck t1547.001 car-2013-01-002 soc 201 lab (tcm security)">
+  <div class="list"><a class="row" href="../../investigations/hunting-psexec-lateral-movement-artifacts/" data-tags="Threat Hunting,Command and Control" data-text="hunting psexec lateral movement artifacts a threat-hunting investigation using splunk to identify suspicious ingress tool transfer activity on a windows endpoint. threat hunting threat hunting command and control splunk spl sysmon powershell mitre att&amp;ck t1105 soc 201 lab (tcm security)">
+  <time datetime="2026-12-04">Dec 2026</time>
+  <span class="t"><strong>Hunting PsExec Lateral Movement Artifacts</strong><span>A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</span></span>
+  <span class="cat">Threat Hunting</span>
+</a><a class="row" href="../../investigations/hunting-registry-run-key-persistence/" data-tags="Threat Hunting,Windows Registry,Persistence" data-text="hunting registry run key persistence a threat-hunting investigation using splunk to identify suspicious registry run key modifications and potential persistence activity. threat hunting threat hunting windows registry persistence splunk spl sysmon mitre att&amp;ck t1547.001 car-2013-01-002 soc 201 lab (tcm security)">
   <time datetime="2026-11-17">Nov 2026</time>
   <span class="t"><strong>Hunting Registry Run Key Persistence</strong><span>A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.</span></span>
   <span class="cat">Threat Hunting</span>
-</a><a class="row" href="../../investigations/hunting_defense_evasion_artifacts/" data-tags="Threat Hunting,Suspicious Execution,Defense Evasion" data-text="hunting defense evasion artifacts a threat-hunting investigation using splunk to identify suspicious defense evasion techniques on windwos endpoint. threat hunting threat hunting suspicious execution defense evasion splunk spl sysmon powershell mitre att&amp;ck t1685.005 car-2021-01-003 soc 201 lab (tcm security)">
+</a><a class="row" href="../../investigations/hunting-defense-evasion-artifacts/" data-tags="Threat Hunting,Suspicious Execution,Defense Evasion" data-text="hunting defense evasion artifacts a threat-hunting investigation using splunk to identify suspicious defense evasion techniques on windwos endpoint. threat hunting threat hunting suspicious execution defense evasion splunk spl sysmon powershell mitre att&amp;ck t1685.005 car-2021-01-003 soc 201 lab (tcm security)">
   <time datetime="2026-11-14">Nov 2026</time>
   <span class="t"><strong>Hunting Defense Evasion Artifacts</strong><span>A threat-hunting investigation using Splunk to identify suspicious defense evasion techniques on Windwos endpoint.</span></span>
-  <span class="cat">Threat Hunting</span>
-</a><a class="row" href="../../investigations/hunting_suspicious_command_execution_artifacts/" data-tags="Threat Hunting,PowerShell,Suspicious Execution" data-text="hunting suspicious command execution artifacts a threat-hunting investigation using splunk to identify suspicious command execution, reconstruct process relationships, and uncover potentially malicious activities. threat hunting threat hunting powershell suspicious execution splunk spl sysmon powershell mitre att&amp;ck virustotal t1059.001 car-2014-04-003 soc 201 lab (tcm security)">
-  <time datetime="2026-11-09">Nov 2026</time>
-  <span class="t"><strong>Hunting Suspicious Command Execution Artifacts</strong><span>A threat-hunting investigation using Splunk to identify suspicious command execution, reconstruct process relationships, and uncover potentially malicious activities.</span></span>
   <span class="cat">Threat Hunting</span>
 </a></div>
 </div></section>

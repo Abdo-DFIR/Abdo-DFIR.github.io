@@ -1,5 +1,6 @@
 ---
 title: Hunting Suspicious Command Execution Artifacts
+slug: hunting-suspicious-command-execution-artifacts
 date: 2026-11-09
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious command execution, reconstruct process relationships, and uncover potentially malicious activities.

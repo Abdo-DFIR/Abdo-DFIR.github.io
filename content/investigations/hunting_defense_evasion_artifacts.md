@@ -1,5 +1,6 @@
 ---
 title: Hunting Defense Evasion Artifacts
+slug: hunting-defense-evasion-artifacts
 date: 2026-11-14
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious defense evasion techniques on Windwos endpoint.
