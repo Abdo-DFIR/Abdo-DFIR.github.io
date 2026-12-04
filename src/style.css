@@ -126,8 +126,8 @@ a.tag.att:hover { border-color: var(--accent); }
 .lab-source-label { color: var(--accent-strong); }
 .lab-source-value { color: var(--muted); }
 a.lab-source:hover { border-color: var(--accent); }
-.case .lab-source { align-self: flex-start; position: relative; z-index: 1; }
-.arthead .lab-source { margin-bottom: 10px; }
+.case .lab-source { align-self: flex-start; position: relative; z-index: 1; pointer-events: none; }
+.arthead .lab-source { margin-bottom: 10px; padding: 6px 12px; font-size: 14px; }
 .pill { display: inline-block; padding: 1px 10px; border-radius: 999px; border: 1px solid transparent; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .pill.progress { background: transparent; color: var(--warn); border-color: var(--warn); }
 .sample-badge { font-family: var(--font-mono); font-size: 11px; color: var(--warn); border: 1px solid var(--warn); border-radius: 4px; padding: 0 6px; margin-right: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
