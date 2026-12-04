@@ -46,7 +46,7 @@
 <div class="layout"><div class="wrap">
   <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#reconstructed-process-execution-tree">Reconstructed Process Execution Tree</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
   <div class="prose"><h2 id="scenario">Scenario</h2>
-<p>Following the suspicious activities identified during the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>,
+<p>Following the suspicious activities identified during the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>,
 we suspect the attacker may be establishing <strong>Command and Control (C2)</strong> communication with the compromised Windows endpoint to remotely interact with the system.<br>
 The investigation focuses on identifying suspicious network connections, LOLBAS utilities used to transfer files, and file system artifacts related to downloaded tools and payloads.</p>
 <h2 id="key-findings">Key Findings</h2>
@@ -86,7 +86,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 <li>Verify downloaded file creation and subsequent execution.</li>
 </ul>
 </div><h2 id="hunting-analysis">Hunting &amp; Analysis</h2>
-<p>Building on the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>, this hunt investigates suspicious network activity, downloaded files, and their execution.</p>
+<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>, this hunt investigates suspicious network activity, downloaded files, and their execution.</p>
 <p>The investigation is divided into 4 stages, covering network activity, file transfers, file creation, and execution.</p>
 <hr>
 <h3 id="stage-1-investigating-network-activity">Stage 1: Investigating Network Activity</h3>
@@ -157,7 +157,7 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 <p>Additionally, the attacker created a registry Run key named <code>Updater</code>, configured to execute <code>dghelper.dll</code> through <code>rundll32.exe</code> using the <code>MainFunc</code> export.</p>
 <p>We further analyzed the suspicious command execution and registry persistence activity in the following investigations:</p>
 <ul>
-<li><a href="https://abdo-dfir.github.io/investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer">Hunting Suspicious Command Execution Artifacts</a></li>
+<li><a href="https://abdo-dfir.github.io/investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer">Hunting Suspicious Command Execution Artifacts</a></li>
 <li><a href="https://abdo-dfir.github.io/investigations/hunting_registry_run_key_persistence/" target="_blank" rel="noopener noreferrer">Hunting Registry Run Key Persistence</a></li>
 </ul>
 <h2 id="reconstructed-process-execution-tree">Reconstructed Process Execution Tree</h2>

@@ -46,7 +46,7 @@
 <div class="layout"><div class="wrap">
   <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#reconstructed-process-execution-trees">Reconstructed Process Execution Trees</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#findings">Findings</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
   <div class="prose"><h2 id="scenario">Scenario</h2>
-<p>Following the previous investigations, the SOC team initiated a new threat-hunting investigation to examine potential <strong>persistence mechanisms</strong>.
+<p>Following the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, the SOC team initiated a new threat-hunting investigation to examine potential <strong>persistence mechanisms</strong>.
 The investigation focuses on identifying <strong>suspicious modifications to Windows Registry Run keys and Startup entries</strong> that could allow an attacker to maintain persistence.</p>
 <h2 id="key-findings">Key Findings</h2>
 <div class="callout"><span class="callout-label">Key Findings</span><ul>
@@ -207,7 +207,7 @@ Both events showed <code>cmd.exe</code> as the parent command line, indicating t
 <p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/3.png" alt="Process execution" loading="lazy" width="1875" height="154"></figure>
 At this point, we reached the same finding discussed in the previous investigation: <code>cmd.exe (PID 3916)</code> was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable <code>C:\Windows\THybZSNv.exe</code>.<br></p>
-<p>The execution chain and activities associated with this process were previously investigated and documented in the <a href="../../investigations/hunting_suspicious_command_execution_artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>.</p>
+<p>The execution chain and activities associated with this process were previously investigated and documented in the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>.</p>
 <h2 id="reconstructed-process-execution-trees">Reconstructed Process Execution Trees</h2>
 <div class="code"><div class="cap"><span>text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>services.exe (PID 728)
 └── THybZSNv.exe (PID 10228)

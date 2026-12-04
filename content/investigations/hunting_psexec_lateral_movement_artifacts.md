@@ -35,7 +35,7 @@ source: Lab Scenario: SOC 201 Course From TCM Security.
 :::
 
 ## Hunting & Analysis
-Building on the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/), this hunt investigates suspicious network activity, downloaded files, and their execution.
+Building on the [previous investigation](/investigations/hunting-suspicious-command-execution-artifacts/), this hunt investigates suspicious network activity, downloaded files, and their execution.
 
 The investigation is divided into 4 stages, covering network activity, file transfers, file creation, and execution.
 

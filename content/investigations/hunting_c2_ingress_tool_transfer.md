@@ -13,7 +13,7 @@ source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 
 ## Scenario
-Following the suspicious activities identified during the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/),
+Following the suspicious activities identified during the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/),
 we suspect the attacker may be establishing **Command and Control (C2)** communication with the compromised Windows endpoint to remotely interact with the system.<br>
 The investigation focuses on identifying suspicious network connections, LOLBAS utilities used to transfer files, and file system artifacts related to downloaded tools and payloads.
 
@@ -51,7 +51,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 :::
 
 ## Hunting & Analysis
-Building on the [previous investigation](/investigations/hunting_suspicious_command_execution_artifacts/), this hunt investigates suspicious network activity, downloaded files, and their execution.
+Building on the [previous investigation](/investigations/hunting-suspicious-command-execution-artifacts/), this hunt investigates suspicious network activity, downloaded files, and their execution.
 
 The investigation is divided into 4 stages, covering network activity, file transfers, file creation, and execution.
 
@@ -158,7 +158,7 @@ The results confirmed that `mimi.exe` was executed on the compromised endpoint a
 Additionally, the attacker created a registry Run key named `Updater`, configured to execute `dghelper.dll` through `rundll32.exe` using the `MainFunc` export.
 
 We further analyzed the suspicious command execution and registry persistence activity in the following investigations:
-- [Hunting Suspicious Command Execution Artifacts](https://abdo-dfir.github.io/investigations/hunting_suspicious_command_execution_artifacts/)
+- [Hunting Suspicious Command Execution Artifacts](https://abdo-dfir.github.io/investigations/hunting-suspicious-command-execution-artifacts/)
 - [Hunting Registry Run Key Persistence](https://abdo-dfir.github.io/investigations/hunting_registry_run_key_persistence/)
 
 

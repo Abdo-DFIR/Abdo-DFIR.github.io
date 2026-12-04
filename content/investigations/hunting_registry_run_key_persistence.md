@@ -12,7 +12,7 @@ labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 ## Scenario
-Following the previous investigations, the SOC team initiated a new threat-hunting investigation to examine potential **persistence mechanisms**.
+Following the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/), the SOC team initiated a new threat-hunting investigation to examine potential **persistence mechanisms**.
 The investigation focuses on identifying **suspicious modifications to Windows Registry Run keys and Startup entries** that could allow an attacker to maintain persistence.
 
 ## Key Findings
@@ -162,7 +162,7 @@ index="aa15cbf9"
 At this point, we reached the same finding discussed in the previous investigation: `cmd.exe (PID 3916)` was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable `C:\Windows\THybZSNv.exe`.<br>
 
-The execution chain and activities associated with this process were previously investigated and documented in the [**previous investigation**](/investigations/hunting_suspicious_command_execution_artifacts/).
+The execution chain and activities associated with this process were previously investigated and documented in the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/).
 
 ## Reconstructed Process Execution Trees
 ```
