@@ -136,11 +136,11 @@ h1 { font-family: var(--font-mono); font-weight: 700; letter-spacing: -0.02em; l
 .tag.att { color: var(--accent-strong); background: var(--accent-soft); border-color: transparent; }
 a.tag.att:hover { border-color: var(--accent); }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.lab-source { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; max-width: 100%; margin: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); font-family: var(--font-mono); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
-.lab-source-label { color: var(--accent-strong); }
-.lab-source-value { color: var(--muted); }
+.lab-source { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-width: 0; margin: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel-2); font-family: var(--font-mono); font-size: 12px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.lab-source-label { flex: 0 0 auto; color: var(--accent-strong); white-space: nowrap; }
+.lab-source-value { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.lab-source:hover { border-color: var(--accent); }
-.case .lab-source { align-self: flex-start; position: relative; z-index: 1; pointer-events: none; }
+.case .lab-source { width: 100%; border-radius: 4px; align-self: stretch; position: relative; z-index: 1; pointer-events: none; }
 .arthead .lab-source { margin-bottom: 10px; padding: 6px 12px; font-size: 14px; }
 .pill { display: inline-block; padding: 1px 10px; border-radius: 999px; border: 1px solid transparent; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .pill.progress { background: transparent; color: var(--warn); border-color: var(--warn); }
