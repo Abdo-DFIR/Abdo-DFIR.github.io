@@ -180,13 +180,16 @@ section > .wrap { padding-block: 40px; }
 @media (max-width: 860px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 48px 40px; }
   .activity-terminal { justify-self: start; max-width: 620px; }
+  .hero-role { white-space: normal; }
 }
 @media (max-width: 480px) {
   .hero h1 { font-size: clamp(31px, 8vw, 38px); }
   .hero-role { font-size: clamp(18px, 4.8vw, 22px); }
-  .hero-identity { grid-template-columns: 120px minmax(0, 1fr); gap: 14px; }
+  .hero-identity { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
+  .hero-identity h1 { width: 100%; }
   .hero-avatar { width: 120px; height: 134px; }
-  .hero-intro { font-size: 20px; }
+  .hero-intro { font-size: 20px; text-align: center; }
+  .hero-text > .actions { justify-content: center; }
 }
 
 /* ---------- page header (index pages) ---------- */
