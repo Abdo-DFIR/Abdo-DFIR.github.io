@@ -7,7 +7,7 @@ summary: A threat-hunting investigation using Splunk to identify suspicious Regi
 tags: [Threat Hunting, Windows Registry, Persistence]
 tools: [Splunk, SPL, Sysmon, MITRE ATT&CK]
 attack: [T1547.001, CAR-2013-01-002]
-labSource:  SOC 201 Lab (TCM Security)   
+labSource:  SOC 201 Course Labs – TCM Security   
 labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---

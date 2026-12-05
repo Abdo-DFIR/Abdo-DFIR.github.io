@@ -7,7 +7,7 @@ summary: A threat-hunting investigation using Splunk to identify suspicious ingr
 tags: [Threat Hunting, Command and Control]
 tools: [Splunk, SPL, Sysmon, Powershell, MITRE ATT&CK]
 attack: [T1105]     
-labSource:  SOC 201 Lab (TCM Security)   
+labSource:  SOC 201 Course Labs – TCM Security  
 labSourceUrl: https://tcm-sec.com/academy/security-operations-soc-201/
 source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
