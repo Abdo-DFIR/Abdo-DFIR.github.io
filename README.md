@@ -18,7 +18,7 @@ Needs Node 18 or newer.
 
 1. **`site.config.json`**: name, role, brand, intro, focus, tools, status, email, links, skills, certifications, training. This fills the home page, header, Skills, Certifications and Contact. Set `"brand"` to change the text beside the header icon; the `@` separates the two parts and is styled in the accent color.
 2. **`content/about.md`**: your About page.
-3. **`content/investigations/` and `content/ctfs/`**: investigation and challenge Markdown entries. Replace the samples or delete them.
+3. **`content/investigations/` and `content/notes/`**: investigation and technical-note Markdown entries. Replace the samples or delete them.
 4. **Settings to change at launch** (in `site.config.json`):
    - `"siteUrl"`: your public address, for example `"https://username.github.io/"`. Turns on the sitemap, canonical links and the share image. You can also set it with the `SITE_URL` environment variable.
    - `"showSampleNotes"`: set to `false` once the samples are gone.
@@ -33,11 +33,11 @@ Needs Node 18 or newer.
 
 Run `npm run preview` from the project folder. It builds the site and serves it starting at `http://localhost:4173`; if that port is already in use, it tries the next 20 ports and prints the address it selected. To choose a different starting port, run `npm run preview -- --port 5000`. Unknown URLs show the custom 404 page. Keep that terminal open while you work. The preview watches `content/`, `src/` and `site.config.json`, rebuilds when they change, and automatically refreshes the browser.
 
-On the Investigations and CTFs pages, selecting a tag updates the URL and opening that link restores the selected tag.
+On the Investigations and Notes pages, you can select multiple topics; entries matching any selected topic are shown. Investigations can also be filtered by tool. Topic, tool, and category selections are saved in the URL and restored when the link is opened.
 
 ## Add an investigation
 
-Create a file in `content/investigations/` for an investigation or `content/ctfs/` for a CTF challenge:
+Create a file in `content/investigations/` for an investigation or `content/notes/` for a technical note:
 
 ```markdown
 ---
@@ -45,7 +45,7 @@ title: Your title
 date: 2026-11-02
 category: Memory forensics
 summary: One sentence shown on cards and in search results.
-tags: [Memory, Malware]
+topics: [Memory, Malware]
 tools: [Volatility 3]
 attack: [T1055 Process Injection]
 source: Lab, sample image
@@ -56,7 +56,7 @@ source: Lab, sample image
 Text here.
 ```
 
-Fields: `title` and `date` (YYYY-MM-DD) are required. `tags` become the filter buttons. `tools` and `attack` show as badges. Add `sample: true` to mark a placeholder, `draft: true` to hide a file.
+Fields: `title` and `date` (YYYY-MM-DD) are required. `category` groups an entry (for example, `Windows forensics`, `Malware analysis`, or `Cheat sheet`). For investigations use `topics`; for Notes use `tags`. These become the topic filter buttons. `tools` and `attack` show as badges. Add `sample: true` to mark a placeholder, `draft: true` to hide a file.
 
 Every `##` heading becomes an entry in the table of contents.
 
@@ -80,7 +80,7 @@ $ command that starts with a dollar sign gets a prompt
 ![Alt text](assets/my-screenshot.png "Caption shown under the image")
 ````
 
-Put images in `content/assets/`. Link to another page of your own site with a leading slash, for example `[About](/about.html)` or `[My other investigation](/investigations/my-investigation/)`; without the slash the link breaks, and `npm run check` will tell you. Investigations and CTFs are published at extensionless URLs such as `/investigations/my-investigation/`. Tables, lists, links and `inline code` work as usual. Arabic and other right-to-left text lines up correctly paragraph by paragraph.
+Put images in `content/assets/`. Link to another page of your own site with a leading slash, for example `[About](/about.html)` or `[My other investigation](/investigations/my-investigation/)`; without the slash the link breaks, and `npm run check` will tell you. Investigations and Notes are published at extensionless URLs such as `/investigations/my-investigation/`. Tables, lists, links and `inline code` work as usual. Arabic and other right-to-left text lines up correctly paragraph by paragraph.
 
 ## Deploy for free
 

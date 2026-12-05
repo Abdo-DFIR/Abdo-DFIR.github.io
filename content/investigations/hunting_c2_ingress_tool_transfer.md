@@ -4,7 +4,7 @@ slug: hunting-suspicious-c2-activity-ingress-tool-transfer
 date: 2026-11-25 
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint. 
-tags: [Threat Hunting, Command and Control]
+topics: [Command and Control]
 tools: [Splunk, SPL, Sysmon, Powershell, MITRE ATT&CK]
 attack: [T1105]     
 labSource:  SOC 201 Course Labs – TCM Security  

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes | Abdelrhman Mohamed</title>
+<meta name="description" content="Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.">
+<meta property="og:title" content="Notes | Abdelrhman Mohamed">
+<meta property="og:description" content="Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://abdo-dfir.github.io/notes/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Abdelrhman Mohamed">
+<meta property="og:url" content="https://abdo-dfir.github.io/notes/index.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/jetbrains-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../index.html"><img class="logo-icon" src="../favicon.svg" alt="">Abd0_M0<span>@</span>dfir</a>
+    <nav id="nav" aria-label="Main"><a href="../index.html">Home</a><a href="../investigations/index.html">Investigations</a><a href="../notes/index.html" aria-current="page">Notes</a><a href="../about.html">About</a><a href="../contact.html">Contact</a></nav>
+    <div class="tools">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<section class="collection-hero"><div class="wrap">
+  <div class="collection-hero-copy"><h1>Explore DFIR Notes</h1>
+    <p class="lede">Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.</p>
+  </div>
+</div></section>
+<section class="notes-section"><div class="wrap">
+  
+  <h2 class="sr-only">All Notes</h2>
+  <div class="notes-browser"><div class="notes-searchbar">
+  <label class="sr-only" for="note-category-select">Search within category</label>
+  <select id="note-category-select" class="note-category-select" data-category-select aria-label="Search within category"><option value="All">All categories</option><option value="Disk Analysis">Disk Analysis (1)</option><option value="Malware Analysis">Malware Analysis (1)</option><option value="Windows Forensics">Windows Forensics (1)</option></select>
+  <label class="sr-only" for="q">Search notes, tools, or artifacts</label><span class="note-search-icon" aria-hidden="true">⌕</span>
+  <input class="note-search-input" id="q" type="search" placeholder="Search notes, tools, or artifacts..." data-search autocomplete="off">
+</div><section class="note-categories" aria-label="Browse notes categories"><h2 class="note-section-label">Categories</h2><div class="note-category-grid" data-category-filter><button type="button" class="note-category-tile" data-category="All" aria-pressed="true"><span class="note-category-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12a2 2 0 0 1 2 2v13H8a2 2 0 0 0-2 2v-17Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 7.5h11M10 11h6m-6 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="note-category-name">All notes <span class="note-category-count">(3)</span></span></button><button type="button" class="note-category-tile" data-category="Disk Analysis" aria-pressed="false"><span class="note-category-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h11M4 9.5h9M4 13.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="15" r="4" stroke="currentColor" stroke-width="1.8"/><path d="m19 18 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="note-category-name">Disk Analysis <span class="note-category-count">(1)</span></span></button><button type="button" class="note-category-tile" data-category="Malware Analysis" aria-pressed="false"><span class="note-category-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 8V6.8a3 3 0 0 1 6 0V8m-8 3h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12H4m3 3H4m13-3h3m-3 3h3M9 8 7.5 6m7.5 2L16.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="10.5" r=".7" fill="currentColor"/><circle cx="14" cy="10.5" r=".7" fill="currentColor"/></svg></span><span class="note-category-name">Malware Analysis <span class="note-category-count">(1)</span></span></button><button type="button" class="note-category-tile" data-category="Windows Forensics" aria-pressed="false"><span class="note-category-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 5.2 8-1.1v7.4H3V5.2Zm10-1.4 8-1.1v8.8h-8V3.8ZM3 13h8v7.4l-8-1.1V13Zm10 0h8v8.8l-8-1.1V13Z" fill="currentColor"/></svg></span><span class="note-category-name">Windows Forensics <span class="note-category-count">(1)</span></span></button></div></section><div class="notes-results-layout"><aside class="note-topic-group"><div class="note-topic-heading"><h2>Topics</h2><span>Filter notes</span></div><div class="note-topic-list" data-filter role="group" aria-label="Filter by topic"><button type="button" class="note-topic-button chip" data-tag="All" aria-pressed="true"><span class="note-topic-box" aria-hidden="true"></span><span>All topics</span><span class="n">3</span></button><button type="button" class="note-topic-button chip" data-tag="Cheat Sheet" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Cheat Sheet</span><span class="n">2</span></button><button type="button" class="note-topic-button chip" data-tag="Event Logs" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Event Logs</span><span class="n">1</span></button><button type="button" class="note-topic-button chip" data-tag="Execution" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Execution</span><span class="n">1</span></button><button type="button" class="note-topic-button chip" data-tag="Malware" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Malware</span><span class="n">1</span></button><button type="button" class="note-topic-button chip" data-tag="Memory" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Memory</span><span class="n">1</span></button><button type="button" class="note-topic-button chip" data-tag="Volatility 3" aria-pressed="false"><span class="note-topic-box" aria-hidden="true"></span><span>Volatility 3</span><span class="n">1</span></button></div></aside><section class="notes-results"><div class="notes-results-heading"><h2>Notes</h2><p class="count" data-count aria-live="polite"></p></div><div class="note-grid" data-items><article class="note-card" data-category="Windows Forensics" data-tags="Event Logs,Cheat Sheet" data-tools="event viewer,chainsaw" data-text="windows logon artifact reference a quick reference for correlating windows logon events across security telemetry.  a concise command reference for initial windows memory acquisition and triage. windows forensics event logs cheat sheet event viewer chainsaw">
+  <div class="note-card-top"><span class="note-category">Windows Forensics</span><span class="note-date"><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="../notes/windows_logon_artifact_reference/">Windows logon artifact reference</a></h3>
+  <p>A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.</p>
+  <div class="note-card-bottom">
+    <div class="tags"><span class="tag">Event Logs</span><span class="tag">Cheat Sheet</span></div>
+    <span class="note-read-link">1 min read <span aria-hidden="true">→</span></span>
+  </div>
+</article><article class="note-card" data-category="Malware Analysis" data-tags="Execution,Malware" data-tools="kape,timeline explorer" data-text="malware execution artifact checklist a checklist for locating evidence of malware execution on windows endpoints.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. malware analysis execution malware kape timeline explorer">
+  <div class="note-card-top"><span class="note-category">Malware Analysis</span><span class="note-date"><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="../notes/malware_execution_artifacts/">Malware execution artifact checklist</a></h3>
+  <p>A checklist for locating evidence of malware execution on Windows endpoints.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</p>
+  <div class="note-card-bottom">
+    <div class="tags"><span class="tag">Execution</span><span class="tag">Malware</span></div>
+    <span class="note-read-link">1 min read <span aria-hidden="true">→</span></span>
+  </div>
+</article><article class="note-card" data-category="Disk Analysis" data-tags="Memory,Volatility 3,Cheat Sheet" data-tools="volatility 3" data-text="memory triage command sheet a concise command reference for initial windows memory acquisition and triage.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. disk analysis memory volatility 3 cheat sheet volatility 3">
+  <div class="note-card-top"><span class="note-category">Disk Analysis</span><span class="note-date"><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="../notes/memory_triage_commands/">Memory triage command sheet</a></h3>
+  <p>A concise command reference for initial Windows memory acquisition and triage.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</p>
+  <div class="note-card-bottom">
+    <div class="tags"><span class="tag">Memory</span><span class="tag">Volatility 3</span><span class="tag">Cheat Sheet</span></div>
+    <span class="note-read-link">1 min read <span aria-hidden="true">→</span></span>
+  </div>
+</article></div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 Abdelrhman Mohamed · SOC | DFIR | Threat Hunting</span>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Windows logon artifact reference | Abdelrhman Mohamed</title>
+<meta name="description" content="A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.">
+<meta property="og:title" content="Windows logon artifact reference | Abdelrhman Mohamed">
+<meta property="og:description" content="A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.">
+<meta name="theme-color" content="#0d1117">
+<link rel="canonical" href="https://abdo-dfir.github.io/notes/windows_logon_artifact_reference/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Abdelrhman Mohamed">
+<meta property="og:url" content="https://abdo-dfir.github.io/notes/windows_logon_artifact_reference/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../fonts/jetbrains-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="../../theme.js"></script>
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+<div class="scroll-progress" aria-hidden="true"><span></span></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="../../index.html"><img class="logo-icon" src="../../favicon.svg" alt="">Abd0_M0<span>@</span>dfir</a>
+    <nav id="nav" aria-label="Main"><a href="../../index.html">Home</a><a href="../../investigations/index.html">Investigations</a><a href="../../notes/index.html" aria-current="page">Notes</a><a href="../../about.html">About</a><a href="../../contact.html">Contact</a></nav>
+    <div class="tools">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+<article>
+<section class="arthead"><div class="wrap">
+  <a class="crumb" href="../../notes/index.html">← Notes</a>
+  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-10-25">Oct 2026</time><span>1 min read</span><span>Research note</span><span class="sample-badge">Sample</span></div>
+  <h1>Windows logon artifact reference</h1>
+  <p class="summary">A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.</p>
+  
+  <div class="tags"><span class="tag">Event Viewer</span><span class="tag">Chainsaw</span></div>
+</div></section>
+<div class="layout"><div class="wrap">
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#overview" class="on">Overview</a></li><li><a href="#key-artifacts">Key artifacts</a></li><li><a href="#correlation-steps">Correlation steps</a></li><li><a href="#reference">Reference</a></li></ol></aside>
+  <div class="prose"><h2 id="overview">Overview</h2>
+<p>Use this note to correlate Windows Security event logs and determine which account authenticated, how it logged on, and which host initiated the session.</p>
+<h2 id="key-artifacts">Key artifacts</h2>
+<p>Filter for successful logon events (event ID 4624), then review the account, logon type, source address, and timestamp. Compare nearby failed logons (event ID 4625) to distinguish isolated failures from a broader sequence.</p>
+<div class="code"><div class="cap"><span>text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>Event ID: 4624
+Logon type: 10
+Account: analyst-temp
+Source address: 198.51.100.24
+Time: 2026-10-25 02:19:42 UTC</code></pre></div>
+<h2 id="correlation-steps">Correlation steps</h2>
+<ol>
+<li>Normalize timestamps to UTC before comparing events.</li>
+<li>Correlate the account and source address with process and network telemetry.</li>
+<li>Verify the logon type against the expected access method.</li>
+<li>Record the evidence source and collection time for later reporting.</li>
+</ol>
+<h2 id="reference">Reference</h2>
+<ul>
+<li>4624: A successful logon occurred.</li>
+<li>4625: A logon attempt failed.</li>
+<li>4648: Explicit credentials were used.</li>
+<li>4672: Special privileges were assigned to a logon.</li>
+</ul>
+</div>
+</div></div>
+</article>
+<section class="more"><div class="wrap">
+  <div class="head"><h2 class="sec-title">More notes</h2><a class="more-link" href="../../notes/index.html">See all →</a></div>
+  <div class="list"><a class="row" href="../../notes/malware_execution_artifacts/" data-category="Malware Analysis" data-tags="Execution,Malware" data-tools="kape,timeline explorer" data-text="malware execution artifact checklist a checklist for locating evidence of malware execution on windows endpoints.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. malware analysis execution malware kape timeline explorer">
+  <time datetime="2026-10-20">Oct 2026</time>
+  <span class="t"><strong>Malware execution artifact checklist</strong><span>A checklist for locating evidence of malware execution on Windows endpoints.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</span></span>
+  <span class="cat">Malware Analysis</span>
+</a><a class="row" href="../../notes/memory_triage_commands/" data-category="Disk Analysis" data-tags="Memory,Volatility 3,Cheat Sheet" data-tools="volatility 3" data-text="memory triage command sheet a concise command reference for initial windows memory acquisition and triage.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. disk analysis memory volatility 3 cheat sheet volatility 3">
+  <time datetime="2026-10-15">Oct 2026</time>
+  <span class="t"><strong>Memory triage command sheet</strong><span>A concise command reference for initial Windows memory acquisition and triage.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</span></span>
+  <span class="cat">Disk Analysis</span>
+</a></div>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>© 2026 Abdelrhman Mohamed · SOC | DFIR | Threat Hunting</span>
+  </div>
+</footer>
+<script src="../../site.js" defer></script>
+</body>
+</html>

@@ -96,47 +96,127 @@
   var items = $$('[data-items] > [data-tags]');
   if (items.length) {
     var chips = $$('[data-filter] .chip');
+    var categoryChips = $$('[data-category-filter] [data-category]');
+    var multiTag = !!$('.note-topic-list');
+    var toolChips = $$('[data-tool-filter] [data-tool]');
+    var multiTool = !!$('.investigation-tool-list');
+    var categorySelect = $('[data-category-select]');
     var search = $('[data-search]');
     var empty = $('[data-empty]');
     var count = $('[data-count]');
-    function tagFromUrl() {
-      var requested = new URLSearchParams(location.search).get('tag');
-      return chips.some(function (chip) { return chip.getAttribute('data-tag') === requested; }) ? requested : 'All';
+    function tagsFromUrl() {
+      var requested = new URLSearchParams(location.search).getAll('tag');
+      var valid = requested.filter(function (value, index) {
+        return value !== 'All' && requested.indexOf(value) === index &&
+          chips.some(function (chip) { return chip.getAttribute('data-tag') === value; });
+      });
+      return multiTag ? valid : valid.slice(0, 1);
+    }
+    function categoryFromUrl() {
+      var requested = new URLSearchParams(location.search).get('category');
+      return categoryChips.some(function (chip) { return chip.getAttribute('data-category') === requested; }) ? requested : 'All';
+    }
+    function toolsFromUrl() {
+      var requested = new URLSearchParams(location.search).getAll('tool');
+      var valid = requested.filter(function (value, index) {
+        return value !== 'All' && requested.indexOf(value) === index &&
+          toolChips.some(function (chip) { return chip.getAttribute('data-tool') === value; });
+      });
+      return multiTool ? valid : valid.slice(0, 1);
     }
     function updateUrl() {
       var url = new URL(location.href);
-      if (tag === 'All') url.searchParams.delete('tag');
-      else url.searchParams.set('tag', tag);
+      url.searchParams.delete('tag');
+      selectedTags.forEach(function (value) { url.searchParams.append('tag', value); });
+      url.searchParams.delete('tool');
+      selectedTools.forEach(function (value) { url.searchParams.append('tool', value); });
+      if (category === 'All') url.searchParams.delete('category');
+      else url.searchParams.set('category', category);
       history.replaceState(null, '', url.pathname + url.search + url.hash);
     }
-    var tag = tagFromUrl();
+    var selectedTags = tagsFromUrl();
+    var selectedTools = toolsFromUrl();
+    var category = categoryFromUrl();
     var query = '';
     var apply = function () {
       var shown = 0;
       var q = query.toLowerCase().trim();
       items.forEach(function (el) {
         var tags = (el.getAttribute('data-tags') || '').split(',');
-        var okTag = tag === 'All' || tags.indexOf(tag) !== -1;
+        var tools = (el.getAttribute('data-tools') || '').split(',');
+        var okTag = !selectedTags.length || selectedTags.some(function (selected) { return tags.indexOf(selected) !== -1; });
+        var okTool = !selectedTools.length || selectedTools.some(function (selected) { return tools.indexOf(selected) !== -1; });
+        var okCategory = category === 'All' || (el.getAttribute('data-category') || '') === category;
         var okQuery = !q || (el.getAttribute('data-text') || '').indexOf(q) !== -1;
-        var show = okTag && okQuery;
+        var show = okTag && okTool && okCategory && okQuery;
         el.hidden = !show;
         if (show) shown++;
       });
       if (empty) empty.hidden = shown !== 0;
       if (count) count.textContent = shown + (shown === 1 ? ' entry' : ' entries');
       chips.forEach(function (c) {
-        c.setAttribute('aria-pressed', c.getAttribute('data-tag') === tag ? 'true' : 'false');
+        var value = c.getAttribute('data-tag');
+        var pressed = value === 'All' ? selectedTags.length === 0 : selectedTags.indexOf(value) !== -1;
+        c.setAttribute('aria-pressed', pressed ? 'true' : 'false');
       });
+      categoryChips.forEach(function (c) {
+        c.setAttribute('aria-pressed', c.getAttribute('data-category') === category ? 'true' : 'false');
+      });
+      toolChips.forEach(function (c) {
+        var value = c.getAttribute('data-tool');
+        var pressed = value === 'All' ? selectedTools.length === 0 : selectedTools.indexOf(value) !== -1;
+        c.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+      });
+      if (categorySelect) categorySelect.value = category;
     };
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
-        tag = c.getAttribute('data-tag');
+        var value = c.getAttribute('data-tag');
+        if (value === 'All') selectedTags = [];
+        else if (multiTag) {
+          var selectedIndex = selectedTags.indexOf(value);
+          if (selectedIndex === -1) selectedTags.push(value);
+          else selectedTags.splice(selectedIndex, 1);
+        } else {
+          selectedTags = selectedTags[0] === value ? [] : [value];
+        }
         updateUrl();
         apply();
       });
     });
+    categoryChips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        category = c.getAttribute('data-category');
+        updateUrl();
+        apply();
+      });
+    });
+    toolChips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var value = c.getAttribute('data-tool');
+        if (value === 'All') selectedTools = [];
+        else if (multiTool) {
+          var selectedIndex = selectedTools.indexOf(value);
+          if (selectedIndex === -1) selectedTools.push(value);
+          else selectedTools.splice(selectedIndex, 1);
+        } else {
+          selectedTools = selectedTools[0] === value ? [] : [value];
+        }
+        updateUrl();
+        apply();
+      });
+    });
+    if (categorySelect) {
+      categorySelect.addEventListener('change', function () {
+        category = categorySelect.value;
+        updateUrl();
+        apply();
+      });
+    }
     window.addEventListener('popstate', function () {
-      tag = tagFromUrl();
+      selectedTags = tagsFromUrl();
+      selectedTools = toolsFromUrl();
+      category = categoryFromUrl();
       apply();
     });
     if (search) {

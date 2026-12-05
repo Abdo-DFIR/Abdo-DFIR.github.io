@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Abd0_M0 | SOC &amp; DFIR Analyst</title>
-<meta name="description" content="Portfolio of a DFIR analyst: investigations, CTF challenges, skills and certifications.">
-<meta property="og:title" content="Abd0_M0 | SOC &amp; DFIR Analyst">
-<meta property="og:description" content="Portfolio of a DFIR analyst: investigations, CTF challenges, skills and certifications.">
+<title>Abd0_M0 | SOC | DFIR | Threat Hunting</title>
+<meta name="description" content="Portfolio of a DFIR analyst: investigations, technical notes, skills and certifications.">
+<meta property="og:title" content="Abd0_M0 | SOC | DFIR | Threat Hunting">
+<meta property="og:description" content="Portfolio of a DFIR analyst: investigations, technical notes, skills and certifications.">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://abdo-dfir.github.io/">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <header class="bar">
   <div class="wrap bar-in">
     <a class="logo" href="index.html"><img class="logo-icon" src="favicon.svg" alt="">Abd0_M0<span>@</span>dfir</a>
-    <nav id="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="investigations/index.html">Investigations</a><a href="ctfs/index.html">CTFs</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
+    <nav id="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="investigations/index.html">Investigations</a><a href="notes/index.html">Notes</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav>
     <div class="tools">
       <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark theme"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
       <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
@@ -37,7 +37,7 @@
   <div class="hero-text">
     <div class="hero-identity">
       <img class="hero-avatar" src="me.jpg" alt="Portrait of Abdelrhman Mohamed" width="104" height="116">
-      <h1>Abdelrhman Mohamed<br><span class="hero-role">SOC &amp; DFIR Analyst</span></h1>
+      <h1>Abdelrhman Mohamed<br><span class="hero-role">SOC | DFIR | Threat Hunting</span></h1>
     </div>
     <p class="lede hero-intro" aria-label="On a mission to detect and protect digital assets."><span data-typewriter aria-hidden="true">On a mission to detect and protect digital assets.</span></p>
     <div class="actions"><a class="btn primary" href="investigations/index.html">View investigations</a><a class="btn" href="contact.html">Contact me</a></div>
@@ -81,19 +81,19 @@
   <div class="head"><h2 class="sec-title">Investigations</h2><a class="more-link" href="investigations/index.html">All investigations →</a></div>
   <p class="lede">In-depth investigations, evidence analysis, timelines, and findings.</p>
   
-  <div class="cases"><article class="case" data-tags="Threat Hunting,Lateral Movement,PsExec" data-text="hunting psexec lateral movement artifacts a threat-hunting investigation using splunk to identify suspicious psexec-based lateral movement activity across windows endpoints. threat hunting threat hunting lateral movement psexec splunk spl sysmon mitre att&amp;ck psexec t1021 t1543 t1559 s0029 soc 201 course labs – tcm security">
+  <div class="cases"><article class="case" data-category="Threat Hunting" data-tags="Lateral Movement,PsExec" data-tools="splunk,spl,sysmon,mitre att&amp;ck,psexec" data-text="hunting psexec lateral movement artifacts a threat-hunting investigation using splunk to identify suspicious psexec-based lateral movement activity across windows endpoints. threat hunting lateral movement psexec splunk spl sysmon mitre att&amp;ck psexec t1021 t1543 t1559 s0029 soc 201 course labs – tcm security">
   <div class="meta"><span>Threat Hunting</span><span>Dec 2026</span></div>
   <h3><a href="investigations/hunting-psexec-lateral-movement-artifacts/">Hunting PsExec Lateral Movement Artifacts</a></h3>
   <p>A threat-hunting investigation using Splunk to identify suspicious PsExec-based lateral movement activity across Windows endpoints.</p>
   <span class="lab-source"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></span>
   <div class="tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag">PsExec</span><span class="tag att">T1021</span><span class="tag att">T1543</span><span class="tag att">T1559</span><span class="tag att">S0029</span></div>
-</article><article class="case" data-tags="Threat Hunting,Command and Control" data-text="hunting suspicious c2 activity &amp; ingress tool transfer a threat-hunting investigation using splunk to identify suspicious ingress tool transfer activity on a windows endpoint. threat hunting threat hunting command and control splunk spl sysmon powershell mitre att&amp;ck t1105 soc 201 course labs – tcm security">
+</article><article class="case" data-category="Threat Hunting" data-tags="Command and Control" data-tools="splunk,spl,sysmon,powershell,mitre att&amp;ck" data-text="hunting suspicious c2 activity &amp; ingress tool transfer a threat-hunting investigation using splunk to identify suspicious ingress tool transfer activity on a windows endpoint. threat hunting command and control splunk spl sysmon powershell mitre att&amp;ck t1105 soc 201 course labs – tcm security">
   <div class="meta"><span>Threat Hunting</span><span>Nov 2026</span></div>
   <h3><a href="investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/">Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer</a></h3>
   <p>A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</p>
   <span class="lab-source"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></span>
   <div class="tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">Powershell</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag att">T1105</span></div>
-</article><article class="case" data-tags="Threat Hunting,Windows Registry,Persistence" data-text="hunting registry run key persistence a threat-hunting investigation using splunk to identify suspicious registry run key modifications and potential persistence activity. threat hunting threat hunting windows registry persistence splunk spl sysmon mitre att&amp;ck t1547.001 car-2013-01-002 soc 201 course labs – tcm security">
+</article><article class="case" data-category="Threat Hunting" data-tags="Windows Registry,Persistence" data-tools="splunk,spl,sysmon,mitre att&amp;ck" data-text="hunting registry run key persistence a threat-hunting investigation using splunk to identify suspicious registry run key modifications and potential persistence activity. threat hunting windows registry persistence splunk spl sysmon mitre att&amp;ck t1547.001 car-2013-01-002 soc 201 course labs – tcm security">
   <div class="meta"><span>Threat Hunting</span><span>Nov 2026</span></div>
   <h3><a href="investigations/hunting-registry-run-key-persistence/">Hunting Registry Run Key Persistence</a></h3>
   <p>A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.</p>
@@ -101,7 +101,30 @@
   <div class="tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag att">T1547.001</span><span class="tag att">CAR-2013-01-002</span></div>
 </article></div>
 </div></section>
-
+<section class="home-notes"><div class="wrap">
+  <div class="head"><h2 class="sec-title">Notes</h2><a class="more-link" href="notes/index.html">All notes →</a></div>
+  <p class="lede">Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.</p>
+  <p></p>
+  <div class="cases"><article class="case" data-category="Windows Forensics" data-tags="Event Logs,Cheat Sheet" data-tools="event viewer,chainsaw" data-text="windows logon artifact reference a quick reference for correlating windows logon events across security telemetry.  a concise command reference for initial windows memory acquisition and triage. windows forensics event logs cheat sheet event viewer chainsaw">
+  <div class="meta"><span>Windows Forensics</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="notes/windows_logon_artifact_reference/">Windows logon artifact reference</a></h3>
+  <p>A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.</p>
+  
+  <div class="tags"><span class="tag">Event Logs</span><span class="tag">Cheat Sheet</span></div>
+</article><article class="case" data-category="Malware Analysis" data-tags="Execution,Malware" data-tools="kape,timeline explorer" data-text="malware execution artifact checklist a checklist for locating evidence of malware execution on windows endpoints.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. malware analysis execution malware kape timeline explorer">
+  <div class="meta"><span>Malware Analysis</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="notes/malware_execution_artifacts/">Malware execution artifact checklist</a></h3>
+  <p>A checklist for locating evidence of malware execution on Windows endpoints.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</p>
+  
+  <div class="tags"><span class="tag">Execution</span><span class="tag">Malware</span></div>
+</article><article class="case" data-category="Disk Analysis" data-tags="Memory,Volatility 3,Cheat Sheet" data-tools="volatility 3" data-text="memory triage command sheet a concise command reference for initial windows memory acquisition and triage.  a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. a concise command reference for initial windows memory acquisition and triage. disk analysis memory volatility 3 cheat sheet volatility 3">
+  <div class="meta"><span>Disk Analysis</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
+  <h3><a href="notes/memory_triage_commands/">Memory triage command sheet</a></h3>
+  <p>A concise command reference for initial Windows memory acquisition and triage.  A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage. A concise command reference for initial Windows memory acquisition and triage.</p>
+  
+  <div class="tags"><span class="tag">Memory</span><span class="tag">Volatility 3</span><span class="tag">Cheat Sheet</span></div>
+</article></div>
+</div></section>
  
 
 <section class="contact" id="contact"><div class="wrap">
@@ -111,7 +134,7 @@
 </main>
 <footer class="foot">
   <div class="wrap foot-in">
-    <span>© 2026 Abdelrhman Mohamed · SOC &amp; DFIR Analyst</span>
+    <span>© 2026 Abdelrhman Mohamed · SOC | DFIR | Threat Hunting</span>
   </div>
 </footer>
 <script src="site.js" defer></script>

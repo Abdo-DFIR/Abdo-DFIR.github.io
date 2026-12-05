@@ -4,7 +4,7 @@ slug: hunting-psexec-lateral-movement-artifacts
 date: 2026-12-04
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious PsExec-based lateral movement activity across Windows endpoints.
-tags: [Threat Hunting, Lateral Movement, PsExec]
+topics: [Lateral Movement, PsExec]
 tools: [Splunk, SPL, Sysmon, MITRE ATT&CK, PsExec]
 attack: [T1021, T1543, T1559, S0029]      
 labSource:  SOC 201 Course Labs – TCM Security  
@@ -13,7 +13,7 @@ source: Lab Scenario: SOC 201 Course From TCM Security.
 ---
 
 ## Scenario
-Following the suspicious activities identified during the [**previous investigation**](http://localhost:4173/investigations/hunting-suspicious-command-execution-artifacts/), 
+Following the suspicious activities identified during the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/), 
 we suspect the attacker may be attempting to move laterally across the network using **PsExec** to execute commands remotely on additional Windows hosts.
 The investigation focuses on identifying suspicious service creations, remote process execution, file writes to administrative shares, 
 and named pipe activity associated with PsExec-based lateral movement.

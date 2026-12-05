@@ -171,7 +171,7 @@ function loadCollection(dir, urlDir) {
     const words = body.split(/\s+/).filter(Boolean).length;
     out.push({
       title: data.title, date: data.date, category: data.category || 'General', summary: data.summary || '',
-      tags: data.tags || [], tools: data.tools || [], attack: data.attack || [], labSource: data.labSource || '', labSourceUrl,
+      tags: data.topics || data.tags || [], tools: data.tools || [], attack: data.attack || [], labSource: data.labSource || '', labSourceUrl,
       sample: !!data.sample, source: data.source || '', body, slug, url: `${urlDir}/${slug}/`, readMin: Math.max(1, Math.round(words / 200)),
     });
   }
@@ -182,7 +182,7 @@ function loadCollection(dir, urlDir) {
 const NAV = [
   { key: 'home', label: 'Home', href: 'index.html' },
   { key: 'cases', label: 'Investigations', href: 'investigations/index.html' },
-  { key: 'ctfs', label: 'CTFs', href: 'ctfs/index.html' },
+  { key: 'notes', label: 'Notes', href: 'notes/index.html' },
   /* { key: 'skills', label: 'Skills', href: 'skills.html' },
   { key: 'certs', label: 'Certifications', href: 'certifications.html' }, */
   { key: 'about', label: 'About', href: 'about.html' },
@@ -262,18 +262,32 @@ const labSourceLine = (e, clickable = true) => {
   return `<${tag} class="lab-source"${link}><span class="lab-source-label">Source:</span><span class="lab-source-value">${esc(e.labSource)}</span></${tag}>`;
 };
 
-function caseCard(e, base, isCtf = false) {
+function caseCard(e, base, showTopics = false) {
   const ids = e.attack.map((a) => a.split(' ')[0]);
-  return `<article class="case${isCtf ? ' ctf-case' : ''}" data-tags="${esc(e.tags.join(','))}" data-text="${searchText(e)}">
-  <div class="meta"><span>${isCtf ? '<span class="challenge-label">CTF CHALLENGE</span> ' : ''}${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
+  const badges = showTopics
+    ? e.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')
+    : `${e.tools.map((tool) => `<span class="tag">${esc(tool)}</span>`).join('')}${ids.map((id) => `<span class="tag att">${esc(id)}</span>`).join('')}`;
+  return `<article class="case" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
+  <div class="meta"><span>${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
   <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
   ${labSourceLine(e, false)}
-  <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${ids.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
+  <div class="tags">${badges}</div>
+</article>`;
+}
+function noteCard(e, base) {
+  return `<article class="note-card" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
+  <div class="note-card-top"><span class="note-category">${esc(e.category)}</span><span class="note-date">${sampleBadge(e)}${fmtDate(e.date)}</span></div>
+  <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
+  <p>${esc(e.summary)}</p>
+  <div class="note-card-bottom">
+    <div class="tags">${e.tags.slice(0, 3).map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}</div>
+    <span class="note-read-link">${e.readMin} min read <span aria-hidden="true">→</span></span>
+  </div>
 </article>`;
 }
 function entryRow(e, base) {
-  return `<a class="row" href="${base}${e.url}" data-tags="${esc(e.tags.join(','))}" data-text="${searchText(e)}">
+  return `<a class="row" href="${base}${e.url}" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
   <time datetime="${e.date}">${fmtDate(e.date)}</time>
   <span class="t"><strong>${esc(e.title)}</strong><span>${esc(e.summary)}</span></span>
   <span class="cat">${esc(e.category)}</span>
@@ -283,12 +297,66 @@ function filterUI(entries, label, stacked = false) {
   const counts = new Map();
   entries.forEach((e) => e.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
   const chips = [['All', entries.length], ...[...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))];
-  return `<div class="toolbar${stacked ? ' ctf-toolbar' : ''}">
+  return `<div class="toolbar${stacked ? ' note-toolbar' : ''}">
   <label class="sr-only" for="q">Search ${esc(label)}</label>
   <input class="search" id="q" type="search" placeholder="Search ${esc(label)}" data-search autocomplete="off">
   <div class="filter" data-filter role="group" aria-label="Filter by tag">${chips.map(([t, n]) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t)}<span class="n">${n}</span></button>`).join('')}</div>
 </div>
 <p class="count" data-count aria-live="polite"></p>`;
+}
+function topicFilterUI(entries, collectionName = 'notes') {
+  const counts = new Map();
+  entries.forEach((e) => e.tags.forEach((t) => counts.set(t, (counts.get(t) || 0) + 1)));
+  const chips = [['All', entries.length], ...[...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))];
+  return `<aside class="note-topic-group"><div class="note-topic-heading"><h2>Topics</h2><span>Filter ${esc(collectionName)}</span></div><div class="note-topic-list" data-filter role="group" aria-label="Filter by topic">${chips.map(([t, n]) => `<button type="button" class="note-topic-button chip" data-tag="${esc(t)}" aria-pressed="${t === 'All'}"><span class="note-topic-box" aria-hidden="true"></span><span>${t === 'All' ? 'All topics' : esc(t)}</span><span class="n">${n}</span></button>`).join('')}</div></aside>`;
+}
+function categoryCounts(entries) {
+  const counts = new Map();
+  entries.forEach((e) => counts.set(e.category, (counts.get(e.category) || 0) + 1));
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function noteSearchUI(entries, collectionName = 'notes') {
+  const categories = categoryCounts(entries);
+  return `<div class="notes-searchbar">
+  <label class="sr-only" for="note-category-select">Search within category</label>
+  <select id="note-category-select" class="note-category-select" data-category-select aria-label="Search within category"><option value="All">All categories</option>${categories.map(([category, count]) => `<option value="${esc(category)}">${esc(category)} (${count})</option>`).join('')}</select>
+  <label class="sr-only" for="q">Search ${esc(collectionName)}, tools, or artifacts</label><span class="note-search-icon" aria-hidden="true">⌕</span>
+  <input class="note-search-input" id="q" type="search" placeholder="Search ${esc(collectionName)}, tools, or artifacts..." data-search autocomplete="off">
+</div>`;
+}
+function categoryUI(entries, collectionName = 'notes') {
+  const categories = categoryCounts(entries);
+  const iconFor = (category) => {
+    if (/threat hunting/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="m14.8 14.8 5 5M10 1.8v2M10 16.2v2M18.2 10h-2M3.8 10h-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    if (/malware/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 8V6.8a3 3 0 0 1 6 0V8m-8 3h10v5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4v-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 12H4m3 3H4m13-3h3m-3 3h3M9 8 7.5 6m7.5 2L16.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="10.5" r=".7" fill="currentColor"/><circle cx="14" cy="10.5" r=".7" fill="currentColor"/></svg>';
+    if (/windows/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 5.2 8-1.1v7.4H3V5.2Zm10-1.4 8-1.1v8.8h-8V3.8ZM3 13h8v7.4l-8-1.1V13Zm10 0h8v8.8l-8-1.1V13Z" fill="currentColor"/></svg>';
+    if (/cheat/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h5.5A2.5 2.5 0 0 1 12 8v11a2.5 2.5 0 0 0-2.5-2.5H4v-11Zm16 0h-5.5A2.5 2.5 0 0 0 12 8v11a2.5 2.5 0 0 1 2.5-2.5H20v-11Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6.5 9h2m-2 3h2m7-3h2m-2 3h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    if (/linux/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.8c-3.3 0-5.2 2.9-5.2 7v4.8a5.2 5.2 0 0 0 10.4 0V9.8c0-4.1-1.9-7-5.2-7Z" stroke="currentColor" stroke-width="1.8"/><path d="M8.1 13.2c1.2-1 2.5-1.5 3.9-1.5s2.7.5 3.9 1.5v1.4a3.9 3.9 0 0 1-7.8 0v-1.4Zm1.7 7.1-1.5 1m7.2-1 1.5 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="9" r=".8" fill="currentColor"/><circle cx="14" cy="9" r=".8" fill="currentColor"/><path d="m10.5 10.6 1.5.8 1.5-.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if (/log|analysis/i.test(category)) return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5h11M4 9.5h9M4 13.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="15" r="4" stroke="currentColor" stroke-width="1.8"/><path d="m19 18 2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.5h12a2 2 0 0 1 2 2v13H8a2 2 0 0 0-2 2v-17Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 7.5h11M10 11h6m-6 3h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  };
+  const tile = (category, count, value) => `<button type="button" class="note-category-tile" data-category="${esc(value)}" aria-pressed="${value === 'All'}"><span class="note-category-icon">${iconFor(category)}</span><span class="note-category-name">${esc(category)} <span class="note-category-count">(${count})</span></span></button>`;
+  return `<section class="note-categories" aria-label="Browse ${esc(collectionName)} categories"><h2 class="note-section-label">Categories</h2><div class="note-category-grid" data-category-filter>${tile(`All ${collectionName}`, entries.length, 'All')}${categories.map(([category, count]) => tile(category, count, category)).join('')}</div></section>`;
+}
+function toolFilterUI(entries) {
+  const counts = new Map();
+  entries.forEach((entry) => {
+    [...new Set(entry.tools.map((tool) => tool.toLowerCase()))].forEach((key) => {
+      const current = counts.get(key) || { label: entry.tools.find((tool) => tool.toLowerCase() === key), count: 0 };
+      current.count++;
+      counts.set(key, current);
+    });
+  });
+  const tools = [...counts].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
+  const options = [['All', 'All tools', entries.length], ...tools.map(([key, value]) => [key, value.label, value.count])];
+  return `<aside class="note-topic-group"><div class="note-topic-heading"><h2>Tools</h2><span>Used in investigations</span></div><div class="note-topic-list investigation-tool-list" data-tool-filter role="group" aria-label="Filter by tool">${options.map(([key, label, count]) => `<button type="button" class="note-topic-button tool-filter-button" data-tool="${esc(key)}" aria-pressed="${key === 'All'}"><span class="note-topic-box" aria-hidden="true"></span><span>${esc(label)}</span><span class="n">${count}</span></button>`).join('')}</div></aside>`;
+}
+function collectionPagehead(title, lede) {
+  return `<section class="collection-hero"><div class="wrap">
+  <div class="collection-hero-copy"><h1>${esc(title)}</h1>
+    <p class="lede">${esc(lede)}</p>
+  </div>
+</div></section>`;
 }
 const pagehead = (title, lede) => `<section class="pagehead"><div class="wrap"><h1>${esc(title)}</h1>${lede ? `<p class="lede">${esc(lede)}</p>` : ''}</div></section>`;
 const sampleNote = (entries) => (cfg.showSampleNotes && entries.some((e) => e.sample) ? '<p></p>' : '');
@@ -314,13 +382,13 @@ const pages = []; // { file, html, url }
 const add = (file, html, url = file) => pages.push({ file, html, url });
 
 let cases = [];
-let ctfs = [];
+let notes = [];
 function homePage() {
   const base = '';
   const featured = cases.slice(0, 3);
   const activity = [
     ...cases.map((e) => ({ ...e, activityType: 'INVESTIGATION' })),
-    ...ctfs.map((e) => ({ ...e, activityType: 'CTF' })),
+    ...notes.map((e) => ({ ...e, activityType: 'NOTE' })),
   ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
   const activityDate = (iso) => {
     const [year, month, day] = iso.split('-');
@@ -359,11 +427,11 @@ ${featured.length ? `<section><div class="wrap">
   ${sampleNote(featured)}
   <div class="cases">${featured.map((e) => caseCard(e, base)).join('')}</div>
 </div></section>` : ''}
-${ctfs.length ? `<section><div class="wrap">
-  <div class="head"><h2 class="sec-title">CTFs</h2><a class="more-link" href="ctfs/index.html">All CTFs →</a></div>
-  <p class="lede">Hands-on challenges, investigations, and solutions.</p>
-  ${sampleNote(ctfs.slice(0, 3))}
-  <div class="cases">${ctfs.slice(0, 3).map((e) => caseCard(e, base, true)).join('')}</div>
+${notes.length ? `<section class="home-notes"><div class="wrap">
+  <div class="head"><h2 class="sec-title">Notes</h2><a class="more-link" href="notes/index.html">All notes →</a></div>
+  <p class="lede">Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.</p>
+  ${sampleNote(notes.slice(0, 3))}
+  <div class="cases">${notes.slice(0, 3).map((e) => caseCard(e, base, true)).join('')}</div>
 </div></section>` : ''}
 ${false ? `<section><div class="wrap"><div class="cols">
   <div><div class="head"><h2 class="sec-title">Skills &amp; tools</h2><a class="more-link" href="skills.html">Details →</a></div><dl class="skills">${skillsRows(5)}</dl></div>
@@ -376,16 +444,24 @@ ${contactBlock()}`;
 
 function indexPage({ dir, active, title, lede, entries, label, render }) {
   const base = '../';
-  const isCtf = dir === 'ctfs';
+  const isNote = dir === 'notes';
+  const isInvestigation = dir === 'investigations';
   const listing = entries.length
-    ? `${sampleNote(entries)}
+    ? `${isNote || isInvestigation ? '' : sampleNote(entries)}
   <h2 class="sr-only">All ${esc(label)}</h2>
-  ${filterUI(entries, label, isCtf)}
-  <div class="${render === 'card' ? 'cases' : 'list'}${isCtf ? ' ctf-cases' : ''}" data-items>${entries.map((e) => (render === 'card' ? caseCard(e, base, isCtf) : entryRow(e, base))).join('')}</div>
-  <p class="empty" data-empty hidden>Nothing matches. Clear the search or pick another tag.</p>`
+  ${isNote
+    ? `<div class="notes-browser">${noteSearchUI(entries)}${categoryUI(entries)}<div class="notes-results-layout">${topicFilterUI(entries)}<section class="notes-results"><div class="notes-results-heading"><h2>Notes</h2><p class="count" data-count aria-live="polite"></p></div><div class="note-grid" data-items>${entries.map((e) => noteCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
+    : isInvestigation
+      ? `<div class="notes-browser">${noteSearchUI(entries, 'investigations')}${categoryUI(entries, 'investigations')}<div class="notes-results-layout"><div class="investigation-filters">${topicFilterUI(entries, 'investigations')}${toolFilterUI(entries)}</div><section class="notes-results"><div class="notes-results-heading"><h2>Investigations</h2><p class="count" data-count aria-live="polite"></p></div><div class="cases" data-items>${entries.map((e) => caseCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
+      : `${filterUI(entries, label)}<div class="${render === 'card' ? 'cases' : 'list'}" data-items>${entries.map((e) => (render === 'card' ? caseCard(e, base) : entryRow(e, base))).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or pick another tag.</p>`}`
     : `<p class="empty">Nothing published here yet.</p>`;
-  const body = `${pagehead(title, lede)}
-<section><div class="wrap">
+  const hero = isNote
+    ? collectionPagehead('Explore DFIR Notes', lede)
+    : dir === 'investigations'
+      ? collectionPagehead(title, lede)
+      : pagehead(title, lede);
+  const body = `${hero}
+<section class="${isNote || isInvestigation ? 'notes-section' : ''}"><div class="wrap">
   ${listing}
 </div></section>`;
   add(`${dir}/index.html`, layout({ title, desc: lede, base, active, body, file: `${dir}/index.html` }));
@@ -394,9 +470,12 @@ function indexPage({ dir, active, title, lede, entries, label, render }) {
 function articlePage(e, { dir, active, indexLabel, all }) {
   const base = '../../';
   const { html, heads } = renderMarkdown(e.body, base);
-  const toc = heads.length >= 2
-    ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>${heads.map((h, i) => `<li><a href="#${h.id}"${i === 0 ? ' class="on"' : ''}>${h.text}</a></li>`).join('')}</ol></aside>`
+  const showTopics = dir === 'notes' && e.tags.length > 0 && !heads.some((h) => h.text.toLowerCase() === 'topics');
+  const tocHeads = showTopics ? [{ text: 'Topics', id: 'topics' }, ...heads] : heads;
+  const toc = tocHeads.length >= 2
+    ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>${tocHeads.map((h, i) => `<li><a href="#${h.id}"${i === 0 ? ' class="on"' : ''}>${h.text}</a></li>`).join('')}</ol></aside>`
     : '';
+  const topics = showTopics ? `<h2 id="topics">Topics</h2><div class="tags">${e.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}</div>` : '';
   const more = all.filter((x) => x !== e).slice(0, 3);
   const kicker = [`<span class="cat">${esc(e.category)}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source && !e.labSource ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
   const body = `<article>
@@ -410,7 +489,7 @@ function articlePage(e, { dir, active, indexLabel, all }) {
 </div></section>
 <div class="layout${toc ? '' : ' no-toc'}"><div class="wrap">
   ${toc}
-  <div class="prose">${html}</div>
+  <div class="prose">${topics}${html}</div>
 </div></div>
 </article>
 ${more.length ? `<section class="more"><div class="wrap">
@@ -532,14 +611,14 @@ function build() {
   loadSettings();
   pages.length = 0;
   cases = loadCollection('investigations', 'investigations');
-  ctfs = loadCollection('ctfs', 'ctfs');
+  notes = loadCollection('notes', 'notes');
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
   homePage();
   indexPage({ dir: 'investigations', active: 'cases', title: 'Investigations', lede: 'In-depth investigations, evidence analysis, timelines, and findings.', entries: cases, label: 'investigations', render: 'card' });
-  indexPage({ dir: 'ctfs', active: 'ctfs', title: 'CTFs', lede: 'Hands-on challenges, investigations, and solutions.', entries: ctfs, label: 'CTFs', render: 'card' });
+  indexPage({ dir: 'notes', active: 'notes', title: 'Notes', lede: 'Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.', entries: notes, label: 'Notes', render: 'card' });
   cases.forEach((e) => articlePage(e, { dir: 'investigations', active: 'cases', indexLabel: 'Investigations', all: cases }));
-  ctfs.forEach((e) => articlePage(e, { dir: 'ctfs', active: 'ctfs', indexLabel: 'CTFs', all: ctfs }));
+  notes.forEach((e) => articlePage(e, { dir: 'notes', active: 'notes', indexLabel: 'Notes', all: notes }));
   simplePages();
   for (const p of pages) {
     const out = path.join(DIST, p.file);
@@ -569,14 +648,14 @@ function build() {
   Cache-Control: no-store
 `);
   if (SITE) {
-    const dates = new Map([...cases, ...ctfs].map((e) => [e.url, e.date]));
+    const dates = new Map([...cases, ...notes].map((e) => [e.url, e.date]));
     const urls = pages.filter((p) => p.file !== '404.html').map((p) => `  <url><loc>${esc(p.url === 'index.html' ? SITE : SITE + p.url)}</loc>${dates.has(p.url) ? `<lastmod>${dates.get(p.url)}</lastmod>` : ''}</url>`);
     fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
   }
   const assets = path.join(CONTENT, 'assets');
   if (fs.existsSync(assets)) fs.cpSync(assets, path.join(DIST, 'assets'), { recursive: true });
   fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-  console.log(`Built ${pages.length} pages (${cases.length} investigations, ${ctfs.length} CTFs) into dist/`);
+  console.log(`Built ${pages.length} pages (${cases.length} investigations, ${notes.length} Notes) into dist/`);
 }
 
 build();

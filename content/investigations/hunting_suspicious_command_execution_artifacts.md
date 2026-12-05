@@ -4,7 +4,7 @@ slug: hunting-suspicious-command-execution-artifacts
 date: 2026-11-09
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious command execution, reconstruct process relationships, and uncover potentially malicious activities.
-tags: [Threat Hunting, PowerShell, Suspicious Execution]
+topics: [PowerShell, Suspicious Execution]
 tools: [Splunk, SPL, Sysmon, PowerShell, MITRE ATT&CK, Virustotal]
 attack: [T1059.001, CAR-2014-04-003]
 labSource:  SOC 201 Course Labs – TCM Security   

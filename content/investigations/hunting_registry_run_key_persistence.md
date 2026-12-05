@@ -4,7 +4,7 @@ slug: hunting-registry-run-key-persistence
 date: 2026-11-17
 category: Threat Hunting
 summary: A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.
-tags: [Threat Hunting, Windows Registry, Persistence]
+topics: [Windows Registry, Persistence]
 tools: [Splunk, SPL, Sysmon, MITRE ATT&CK]
 attack: [T1547.001, CAR-2013-01-002]
 labSource:  SOC 201 Course Labs – TCM Security   

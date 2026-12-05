@@ -1,14 +1,14 @@
 {
   "name": "Abdelrhman Mohamed",
   "brand": "Abd0_M0@dfir",
-  "role": "SOC & DFIR Analyst",
+  "role": "SOC | DFIR | Threat Hunting",
   "caseId": "DFIR-0001",
   "headline": "Digital forensics and incident response",
   "intro": "On a mission to detect and protect digital assets.",
   "focus": "Endpoint, memory, incident response",
   "toolsLine": "Volatility 3, KAPE, Autopsy, Wireshark",
   "status": "Open to Talk",
-  "description": "Portfolio of a DFIR analyst: investigations, CTF challenges, skills and certifications.",
+  "description": "Portfolio of a DFIR analyst: investigations, technical notes, skills and certifications.",
   "email": "abdalrahmanmohamed51515@gmail.com",
   "links": [
     {
