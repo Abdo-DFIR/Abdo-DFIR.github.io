@@ -37,7 +37,7 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../investigations/index.html">← Investigations</a>
-  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-12-04">Dec 2026</time><span>3 min read</span></div>
+  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-12-04">Dec 2026</time><span>5 min read</span></div>
   <h1>Hunting PsExec Lateral Movement Artifacts</h1>
   <p class="summary">A threat-hunting investigation using Splunk to identify suspicious PsExec-based lateral movement activity across Windows endpoints.</p>
   <a class="lab-source" href="https://tcm-sec.com/academy/security-operations-soc-201/" target="_blank" rel="noopener noreferrer"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></a>
@@ -72,7 +72,7 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 </ul>
 <h3 id="where-can-we-find-this-data">Where can we find this data?</h3>
 <ul>
-<li><strong>Sysmon:</strong> Event ID <code>1</code> (Process Creation), <code>3</code> (Network Connection), <code>11</code> (File Creation), <code>13</code> (Registry Value Set), <code>18</code> (Named Pipe Connection).</li>
+<li><strong>Sysmon:</strong> Event ID <code>1</code> (Process Creation), <code>3</code> (Network Connection), <code>11</code> (File Creation), <code>13</code> (Registry Value Set), <code>17</code> (Named Pipe Created), <code>18</code> (Named Pipe Connection).</li>
 <li><strong>Windows Security:</strong> Event ID <code>4624</code> (Successful Logon), <code>4688</code> (Process Creation), <code>4697</code> (Service Installation), <code>5145</code> (Detailed File Share Access).</li>
 <li><strong>Windows System:</strong> Event ID <code>7045</code> (New Service Installation). <code>7035</code> (Service was started successfully)</li>
 </ul>
@@ -85,8 +85,7 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <li>Correlate authentication events and network connections to identify source and destination hosts.</li>
 </ul>
 </div><h2 id="hunting-analysis">Hunting &amp; Analysis</h2>
-<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, this investigation shifts focus to potential lateral movement using PsExec.
-<strong>PsExec</strong> is commonly used for remote command execution on Windows systems.</p>
+<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, this investigation shifts focus to potential lateral movement using PsExec.<br><strong>PsExec</strong> is commonly used for remote command execution on Windows systems.</p>
 <p><strong>Two implementations are relevant to this hunt:</strong></p>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/psexec" target="_blank" rel="noopener noreferrer"><strong>Sysinternals PsExec:</strong></a> Typically uses the fixed service name <code>PSEXESVC</code> and executable name <code>PSEXESVC.exe</code>.</li>
@@ -95,28 +94,63 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <p>The investigation is divided into three stages: hunting for service creation, identifying named pipe activity, and investigating remote process execution to uncover potential PsExec-based lateral movement.</p>
 <hr>
 <h3 id="stage-1-hunting-for-service-creation">Stage 1: Hunting For Service Creation</h3>
-<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 EventCode<span class="hljs-operator">=</span><span class="hljs-number">7045</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host ServiceName ImagePath ServiceType StartType AccountName
-<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> EventID<span class="hljs-operator">=</span><span class="hljs-number">13</span> 
-TargetObject<span class="hljs-operator">=</span><span class="hljs-string">&quot;HKLM\\System\\CurrentControlSet\\Services\\*\\ImagePath&quot;</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, TargetObject, Details, Image, ProcessId
-<span class="hljs-operator">|</span> <span class="hljs-keyword">stats</span> values(TargetObject) <span class="hljs-keyword">as</span> TargetObject, values(Details) <span class="hljs-keyword">as</span> Details <span class="hljs-keyword">by</span> Computer, Image</code></pre></div>
+<p>I started the investigation by querying <strong>Windows System Event ID 7045</strong>, which records newly installed services. Service creation is one of the key behaviors associated with PsExec-based lateral movement, making it a useful starting point for identifying suspicious activity.</p>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 
+    EventCode<span class="hljs-operator">=</span><span class="hljs-number">7045</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host ServiceName ImagePath ServiceType StartType AccountName
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/1.png" alt="Suspicious Service Installation" loading="lazy" width="1762" height="140"><figcaption>Figure 1: Suspicious Service Installation</figcaption></figure>
+<p>The query identified a newly installed service named <code>PtQC</code> on <code>WKS-4F1D</code>. Its executable was <code>THybZSNv.exe</code>, located in the Windows directory, and it was configured to run under the <code>LocalSystem</code> account, which has high privileges on Windows.</p>
+<p>When a new service is created, its configuration is registered under the Services Registry key.
+To investigate further, I queried Sysmon <code>Event ID 13</code> to examine changes to service ImagePath registry values and identify the executable associated with the service.</p>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">13</span> 
+    TargetObject<span class="hljs-operator">=</span><span class="hljs-string">&quot;HKLM\\System\\CurrentControlSet\\Services\\*\\ImagePath&quot;</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, TargetObject, Details, Image, ProcessId
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">stats</span> values(TargetObject) <span class="hljs-keyword">as</span> TargetObject, values(Details) <span class="hljs-keyword">as</span> Details <span class="hljs-keyword">by</span> Computer, Image, ProcessId</code></pre></div>
+<p><figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/2.png" alt="Service ImagePath Registry Modification" loading="lazy" width="1853" height="166"><figcaption>Figure 2: Service ImagePath Registry Modification</figcaption></figure>
+The results showed that the <code>PtQC</code> service&#39;s ImagePath points to <code>THybZSNv.exe</code>, matching the executable identified in Event ID 7045.</p>
+<p>At this point, The random service name and executable filename raise suspicion of possible PsExec activity, particularly <a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a>
+, which uses randomly generated names by default.
+To investigate this further, I moved on to Hunting for named pipe activity to look for additional indicators associated with PsExec.</p>
 <hr>
 <h3 id="stage-2-hunting-for-named-pipe-activity">Stage 2: Hunting for Named Pipe Activity</h3>
+<p>One of the common suspicious activities an attacker may use is <strong>named pipes</strong> (<a href="https://learn.microsoft.com/en-us/windows/win32/ipc/named-pipes" target="_blank" rel="noopener noreferrer">Microsoft Documentation</a>).</p>
+<p>Simply, named pipes allow PsExec to send commands to the remote system and receive the results.</p>
+<p>To investigate this activity, we can query Sysmon Event IDs <code>17</code> (<strong>Named Pipe Created</strong>) and <code>18</code> (<strong>Named Pipe Connected</strong>), and search for events related to named pipes.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
-source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> (EventID<span class="hljs-operator">=</span><span class="hljs-number">17</span> <span class="hljs-keyword">OR</span> EventID<span class="hljs-operator">=</span><span class="hljs-number">18</span>)
-EventType<span class="hljs-operator">=</span><span class="hljs-string">&quot;*Pipe*&quot;</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User ,EventID, EventType, PipeName, Image, ProcessId
-<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
+    (EventID<span class="hljs-operator">=</span><span class="hljs-number">17</span> <span class="hljs-keyword">OR</span> EventID<span class="hljs-operator">=</span><span class="hljs-number">18</span>)
+    EventType<span class="hljs-operator">=</span><span class="hljs-string">&quot;*Pipe*&quot;</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User ,EventID, EventType, PipeName, Image, ProcessId
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time
 </code></pre></div>
-<h3 id="stage-3-hunting-for-remote-process-execution">Stage 3: Hunting for Remote Process Execution</h3>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/3.png" alt="Named Pipe Activity" loading="lazy" width="1892" height="294"><figcaption>Figure 3: Named Pipe Activity</figcaption></figure>
+<p>The results revealed four named pipes created by <code>THybZSNv.exe</code> (PID <code>10228</code>):</p>
+<ul>
+<li><code>RemCom_communicaton</code>    -&gt; Main communication</li>
+<li><code>RemCom_stdinlsVQ33337</code>  -&gt; Receives commands</li>
+<li><code>RemCom_stdoutlsVQ33337</code> -&gt; Returns command output</li>
+<li><code>RemCom_stderrlsVQ33337</code> -&gt; Returns error messages</li>
+</ul>
+<p>Subsequently, Event ID <code>18</code> recorded connections to these pipes under the Windows System process (PID <code>4</code>).</p>
+<p>These pipe names and their creation and connection activity are consistent with the RemCom communication mechanism used by Impacket PsExec, providing strong supporting evidence of PsExec-related activity on <code>WKS-4F1D</code>.</p>
+<p>Now that we have identified the <code>PtQC</code> service and its associated executable, <code>THybZSNv.exe</code>, the next step is to investigate its execution and calculate its file hash. We can then search threat intelligence platforms to determine whether the executable is associated with any known malicious activity.</p>
+<hr>
+<h3 id="stage-3-tracing-service-execution-and-file-reputation">Stage 3: Tracing Service Execution and File Reputation</h3>
+<p>The objective of this stage is to trace the execution of THybZSNv.exe, identify any child processes, and collect its SHA256 hash for further investigation using threat intelligence platforms.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> EventCode<span class="hljs-operator">=</span><span class="hljs-number">1</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span> 
-    <span class="hljs-keyword">OR</span> ParentImage<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host User Image ParentImage ProcessId ParentProcessId CommandLine SHA256
-<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
+<span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span> <span class="hljs-keyword">OR</span> ParentImage<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host User Image ParentImage ProcessId ParentProcessId CommandLine SHA256
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
 <p><code>3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71</code></p>
+<p><figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/4.png" alt=" Remote Process Execution" loading="lazy" width="1871" height="193"><figcaption>Figure 4:  Remote Process Execution</figcaption></figure>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/5.png" alt="Talos File Reputation" loading="lazy" width="1117" height="278"><figcaption>Figure 5: Talos File Reputation</figcaption></figure></p>
+<p><figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/6.png" alt="VirusTotal File Reputation" loading="lazy" width="1738" height="365"><figcaption>Figure 6: VirusTotal File Reputation</figcaption></figure>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/7.png" alt="Code Insights From VirusTotal" loading="lazy" width="1705" height="253"><figcaption>Figure 7: Code Insights From VirusTotal</figcaption></figure></p>
+<hr>
+<h3 id="stage-4-hunting-for-remote-command-execution">Stage 4: Hunting for Remote Command Execution</h3>
 <h2 id="mitre-attck-mapping">MITRE ATT&amp;CK Mapping</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>

@@ -151,7 +151,7 @@ a.tag.att:hover { border-color: var(--accent); }
 .lab-source-label { flex: 0 0 auto; color: var(--accent-strong); white-space: nowrap; }
 .lab-source-value { min-width: 0; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 a.lab-source:hover { border-color: var(--accent); }
-.case .lab-source { width: 100%; border-radius: 4px; align-self: stretch; position: relative; z-index: 1; pointer-events: none; }
+.case .lab-source { width: fit-content; max-width: 100%; border-radius: 4px; align-self: flex-start; position: relative; z-index: 1; pointer-events: none; }
 .arthead .lab-source { margin-bottom: 10px; padding: 6px 12px; font-size: 14px; }
 .pill { display: inline-block; padding: 1px 10px; border-radius: 999px; border: 1px solid transparent; background: var(--accent-soft); color: var(--accent); font-family: var(--font-mono); font-size: 12px; font-weight: 500; white-space: nowrap; }
 .pill.progress { background: transparent; color: var(--warn); border-color: var(--warn); }
