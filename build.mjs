@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
+import hljs from 'highlight.js';
 import { marked } from 'marked';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -73,6 +74,40 @@ function imageSizeAttributes(href) {
   const height = image.readUInt32BE(20);
   return width && height ? ` width="${width}" height="${height}"` : '';
 }
+function registerQueryLanguage(name, commands, operators, functions) {
+  hljs.registerLanguage(name, (hljsCore) => ({
+    name,
+    case_insensitive: true,
+    keywords: {
+      keyword: `${commands} ${operators}`,
+      literal: 'true false null',
+      built_in: functions,
+    },
+    contains: [
+      name === 'kql' ? hljsCore.COMMENT('//', '$') : hljsCore.COMMENT('#', '$'),
+      hljsCore.QUOTE_STRING_MODE,
+      hljsCore.APOS_STRING_MODE,
+      hljsCore.C_NUMBER_MODE,
+      { scope: 'operator', match: /(?:\||!=|>=|<=|=|>|<|\+|-|\*|\/)/ },
+    ],
+  }));
+}
+registerQueryLanguage(
+  'spl',
+  'search stats table sort where eval fields head tail dedup rename rex extract makeresults eventstats streamstats chart timechart top rare lookup join append inputlookup outputlookup transaction bin fillnull format return mvexpand foreach addtotals collect metadata rest tstats from loadjob savedsearch datamodel pivot',
+  'and or not in like as by over',
+  'if case coalesce isnull isnotnull len lower upper match replace tonumber tostring round mvcount mvindex mvjoin mvfind now relative_time strftime'
+);
+registerQueryLanguage(
+  'kql',
+  'where project project-away project-keep project-rename extend summarize sort order by take limit count distinct join union let set render parse make-series mv-expand evaluate',
+  'and or not in contains has startswith endswith matches between on asc desc',
+  'ago now datetime todatetime tostring toint tolong todouble todynamic parse_json bin iff case coalesce strcat count dcount sum avg min max'
+);
+const CODE_LANGUAGE_ALIASES = {
+  bat: 'dos', batch: 'dos', cmd: 'dos', console: 'bash', ps1: 'powershell', pwsh: 'powershell',
+  sh: 'bash', shell: 'bash', zsh: 'bash', splunk: 'spl', kusto: 'kql',
+};
 marked.use({
   gfm: true,
   renderer: {
@@ -90,16 +125,13 @@ marked.use({
     },
     code({ text, lang }) {
       const l = (lang || '').split(/\s+/)[0];
-      const shell = /^(bash|sh|shell|zsh|powershell|ps1|cmd|console)$/i.test(l);
-      const lines = text.replace(/\n$/, '').split('\n').map((line) => {
-        if (shell) {
-          const m = line.match(/^(\$|PS>|>) (.*)$/);
-          if (m) return `<span class="p">${esc(m[1])} </span>${esc(m[2])}`;
-          if (/^\s*(#|\/\/)/.test(line)) return `<span class="c">${esc(line)}</span>`;
-        }
-        return esc(line);
-      });
-      return `<div class="code"><div class="cap"><span>${esc(l || 'text')}</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>${lines.join('\n')}</code></pre></div>\n`;
+      const requestedLanguage = l.toLowerCase();
+      const language = CODE_LANGUAGE_ALIASES[requestedLanguage] || requestedLanguage;
+      const highlighted = hljs.getLanguage(language)
+        ? hljs.highlight(text, { language, ignoreIllegals: true }).value
+        : esc(text);
+      const highlightedClass = hljs.getLanguage(language) ? ' code-highlighted' : '';
+      return `<div class="code${highlightedClass}"><div class="cap"><span class="code-language">${esc(l || 'text')}</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>${highlighted}</code></pre></div>\n`;
     },
     image({ href, title, text }) {
       const cap = title ? `<figcaption>${esc(title)}</figcaption>` : '';
@@ -413,7 +445,7 @@ function homePage() {
   <aside class="activity-terminal" aria-label="Latest site activity">
     <div class="activity-titlebar">
       <span class="terminal-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span class="activity-label">LATEST</span>
+      <span class="activity-label">LATEST 4</span>
       <span class="activity-filename"><span class="activity-shell-prompt" aria-hidden="true">$</span> cat activity.log</span>
     </div>
     <div class="activity-screen">
@@ -456,7 +488,7 @@ function indexPage({ dir, active, title, lede, entries, label, render }) {
       : `${filterUI(entries, label)}<div class="${render === 'card' ? 'cases' : 'list'}" data-items>${entries.map((e) => (render === 'card' ? caseCard(e, base) : entryRow(e, base))).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or pick another tag.</p>`}`
     : `<p class="empty">Nothing published here yet.</p>`;
   const hero = isNote
-    ? collectionPagehead('Explore DFIR Notes', lede)
+    ? collectionPagehead('Explore Defensive Security Notes', lede)
     : dir === 'investigations'
       ? collectionPagehead(title, lede)
       : pagehead(title, lede);
@@ -470,12 +502,15 @@ function indexPage({ dir, active, title, lede, entries, label, render }) {
 function articlePage(e, { dir, active, indexLabel, all }) {
   const base = '../../';
   const { html, heads } = renderMarkdown(e.body, base);
-  const showTopics = dir === 'notes' && e.tags.length > 0 && !heads.some((h) => h.text.toLowerCase() === 'topics');
-  const tocHeads = showTopics ? [{ text: 'Topics', id: 'topics' }, ...heads] : heads;
+  const tocHeads = heads;
   const toc = tocHeads.length >= 2
     ? `<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol>${tocHeads.map((h, i) => `<li><a href="#${h.id}"${i === 0 ? ' class="on"' : ''}>${h.text}</a></li>`).join('')}</ol></aside>`
     : '';
-  const topics = showTopics ? `<h2 id="topics">Topics</h2><div class="tags">${e.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')}</div>` : '';
+  const topics = dir === 'notes'
+    ? e.tags.map((tag) => `<span class="tag att">${esc(tag)}</span>`).join('')
+    : '';
+  const tools = e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('') + e.attack.map((a) => `<span class="tag att">${esc(a)}</span>`).join('');
+  const headerTags = topics || tools ? `<div class="tags art-tags">${topics}${tools}</div>` : '';
   const more = all.filter((x) => x !== e).slice(0, 3);
   const kicker = [`<span class="cat">${esc(e.category)}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source && !e.labSource ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
   const body = `<article>
@@ -485,11 +520,11 @@ function articlePage(e, { dir, active, indexLabel, all }) {
   <h1>${esc(e.title)}</h1>
   <p class="summary">${esc(e.summary)}</p>
   ${labSourceLine(e)}
-  <div class="tags">${e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}${e.attack.map((a) => `<span class="tag att">${esc(a)}</span>`).join('')}</div>
+  ${headerTags}
 </div></section>
 <div class="layout${toc ? '' : ' no-toc'}"><div class="wrap">
   ${toc}
-  <div class="prose">${topics}${html}</div>
+  <div class="prose">${html}</div>
 </div></div>
 </article>
 ${more.length ? `<section class="more"><div class="wrap">

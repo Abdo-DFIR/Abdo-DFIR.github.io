@@ -2,7 +2,7 @@
 title: Windows logon artifact reference
 date: 2026-10-25
 category: Windows Forensics
-summary: A quick reference for correlating Windows logon events across security telemetry.  A concise command reference for initial Windows memory acquisition and triage.
+summary: A quick reference for correlating Windows logon events across security telemetry.  
 topics: [Event Logs, Cheat Sheet]
 tools: [Event Viewer, Chainsaw]
 source: Research note
@@ -17,7 +17,7 @@ Use this note to correlate Windows Security event logs and determine which accou
 
 Filter for successful logon events (event ID 4624), then review the account, logon type, source address, and timestamp. Compare nearby failed logons (event ID 4625) to distinguish isolated failures from a broader sequence.
 
-```text
+``` text
 Event ID: 4624
 Logon type: 10
 Account: analyst-temp

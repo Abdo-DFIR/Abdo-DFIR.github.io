@@ -41,7 +41,7 @@
   <h1>Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer</h1>
   <p class="summary">A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</p>
   <a class="lab-source" href="https://tcm-sec.com/academy/security-operations-soc-201/" target="_blank" rel="noopener noreferrer"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></a>
-  <div class="tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">Powershell</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag att">T1105</span></div>
+  <div class="tags art-tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">Powershell</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag att">T1105</span></div>
 </div></section>
 <div class="layout"><div class="wrap">
   <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#reconstructed-process-execution-tree">Reconstructed Process Execution Tree</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
@@ -91,10 +91,10 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 <hr>
 <h3 id="stage-1-investigating-network-activity">Stage 1: Investigating Network Activity</h3>
 <p>I started by querying Sysmon <code>Event ID 3</code>, which records network connection events and indicates network communication between systems.</p>
-<div class="code"><div class="cap"><span>SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index=&quot;aa15cbf9&quot; 
-    source=&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot; 
-    EventID=3
-    | table _time, Computer, User, Image, SourceIp, SourcePort, DestinationIp, DestinationPort, Protocol</code></pre></div>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">3</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, Image, SourceIp, SourcePort, DestinationIp, DestinationPort, Protocol</code></pre></div>
 <figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/4.png" alt="Network Activity" loading="lazy" width="1898" height="169"></figure>
 <p>The Sysmon <code>Event ID 3</code> results identified a TCP connection initiated by <code>powershell.exe</code> from the compromised computer (<code>WKS-4F1D.avongate.local</code>, IP address <code>10.0.2.7</code>) to the internal IP address <code>10.0.2.6</code> over port <code>80 (HTTP)</code>.<br></p>
 <p>The destination IP <code>10.0.2.6</code> belongs to the private IPv4 range <code>(10.0.0.0/8)</code>, meaning it is an internal address.The attacker may have used an internal machine as a server to store and deliver malicious tools to the compromised endpoint. Further investigation is needed to confirm its role.</p>
@@ -105,13 +105,13 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 <p>We will focus on commonly abused utilities that can be used for <strong>ingress tool transfer</strong>, as described in <a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK</a>.
 <figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/1.png" alt="MITRE Ingress Tools" loading="lazy" width="934" height="402"></figure></p>
 <p>I started by querying Sysmon <code>Event ID 1</code> (Process Creation) and filtering for commonly abused command-line utilities to identify suspicious download commands and potential ingress tool transfer activity.</p>
-<div class="code"><div class="cap"><span>SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index=&quot;aa15cbf9&quot; 
-    source=&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot; 
-    EventID=1 
-    Image IN (&quot;*\\certutil.exe&quot;,&quot;*\\powershell.exe&quot;,&quot;*\\cmd.exe&quot;,&quot;*\\curl.exe&quot;,&quot;*\\ftp.exe&quot;,&quot;*\\mshta.exe&quot;, &quot;*\\Invoke-WebRequest&quot;)
-    AND (CommandLine=&quot;*http*&quot; OR CommandLine=&quot;*https*&quot;)
-    | table _time Computer Image CommandLine ParentImage ParentCommandLine    
-    | sort - _time</code></pre></div>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> 
+    Image <span class="hljs-keyword">IN</span> (<span class="hljs-string">&quot;*\\certutil.exe&quot;</span>,<span class="hljs-string">&quot;*\\powershell.exe&quot;</span>,<span class="hljs-string">&quot;*\\cmd.exe&quot;</span>,<span class="hljs-string">&quot;*\\curl.exe&quot;</span>,<span class="hljs-string">&quot;*\\ftp.exe&quot;</span>,<span class="hljs-string">&quot;*\\mshta.exe&quot;</span>, <span class="hljs-string">&quot;*\\Invoke-WebRequest&quot;</span>)
+    <span class="hljs-keyword">AND</span> (CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*http*&quot;</span> <span class="hljs-keyword">OR</span> CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*https*&quot;</span>)
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer Image CommandLine ParentImage ParentCommandLine    
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
 <figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/2.png" alt="Hunting tool transfer" loading="lazy" width="1886" height="248"></figure>
 <p>The results show two suspicious download commands involving <code>PowerShell</code> and <code>Certutil</code> on the compromised endpoint <code>WKS-4F1D.avongate.local</code>.</p>
 <ul>
@@ -123,13 +123,13 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 <hr>
 <h3 id="stage-3-investigating-downloaded-files">Stage 3: Investigating Downloaded Files</h3>
 <p>After identifying the suspicious download commands, I searched Sysmon <code>Event ID 11</code> to verify whether the downloaded files were created on the endpoint.</p>
-<div class="code"><div class="cap"><span>SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index=&quot;aa15cbf9&quot;
-source=&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;
-EventID=11
-(TargetFilename=&quot;*dghelper.dll&quot;
- OR TargetFilename=&quot;*mimi.exe&quot;)
-| table _time Computer User Image TargetFilename ProcessId
-| sort _time</code></pre></div>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span>
+source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span>
+EventID<span class="hljs-operator">=</span><span class="hljs-number">11</span>
+(TargetFilename<span class="hljs-operator">=</span><span class="hljs-string">&quot;*dghelper.dll&quot;</span>
+ <span class="hljs-keyword">OR</span> TargetFilename<span class="hljs-operator">=</span><span class="hljs-string">&quot;*mimi.exe&quot;</span>)
+<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User Image TargetFilename ProcessId
+<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
 <figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/3.png" alt="Hunting Downloaded Files " loading="lazy" width="1888" height="101"></figure>
 <p>The results confirmed the creation of both files</p>
 <ul>
@@ -142,16 +142,16 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 <hr>
 <h3 id="stage-4-investigating-post-transfer-execution-activity">Stage 4: Investigating Post-Transfer Execution Activity</h3>
 <p>After confirming that <code>dghelper.dll</code> and <code>mimi.exe</code> were downloaded, the next step is to examine Sysmon <code>Event ID 1</code> to determine whether they were executed on the compromised endpoint.</p>
-<div class="code"><div class="cap"><span>SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index=&quot;aa15cbf9&quot;
-    source=&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;
-    EventID=1
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span>
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span>
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span>
     (
-        Image=&quot;*mimi.exe&quot;
-        OR CommandLine=&quot;*mimi.exe*&quot;
-        OR CommandLine=&quot;*dghelper.dll*&quot;
+        Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*mimi.exe&quot;</span>
+        <span class="hljs-keyword">OR</span> CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*mimi.exe*&quot;</span>
+        <span class="hljs-keyword">OR</span> CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*dghelper.dll*&quot;</span>
     )
-    | table _time Computer User CommandLine ProcessId   
-    | sort _time</code></pre></div>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User CommandLine ProcessId   
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
 <figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/5.png" alt="Hunting tool transfer" loading="lazy" width="1890" height="179"></figure>
 <p>The results confirmed that <code>mimi.exe</code> was executed on the compromised endpoint at <code>22:31:33</code> under <code>NT AUTHORITY\SYSTEM</code> (PID 9296).</p>
 <p>Additionally, the attacker created a registry Run key named <code>Updater</code>, configured to execute <code>dghelper.dll</code> through <code>rundll32.exe</code> using the <code>MainFunc</code> export.</p>
@@ -161,7 +161,7 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 <li><a href="https://abdo-dfir.github.io/investigations/hunting_registry_run_key_persistence/" target="_blank" rel="noopener noreferrer">Hunting Registry Run Key Persistence</a></li>
 </ul>
 <h2 id="reconstructed-process-execution-tree">Reconstructed Process Execution Tree</h2>
-<div class="code"><div class="cap"><span>text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>cmd.exe (PID 3916)
+<div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>cmd.exe (PID 3916)
 ├── powershell.exe (PID 2748)
 │   └── Invoke-WebRequest → dghelper.dll
 │
