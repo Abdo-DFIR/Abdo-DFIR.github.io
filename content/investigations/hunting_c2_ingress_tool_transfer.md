@@ -66,7 +66,7 @@ index="aa15cbf9"
     EventID=3
     | table _time, Computer, User, Image, SourceIp, SourcePort, DestinationIp, DestinationPort, Protocol
 ```
-![Network Activity](<assets/investigations/Hunting C2 Ingress Tool Transfer/4.png>)
+![Suspicious Network Connection Activity](<assets/investigations/Hunting C2 Ingress Tool Transfer/4.png>)
 
 The Sysmon `Event ID 3` results identified a TCP connection initiated by `powershell.exe` from the compromised computer (`WKS-4F1D.avongate.local`, IP address `10.0.2.7`) to the internal IP address `10.0.2.6` over port `80 (HTTP)`.<br>
 
@@ -80,7 +80,7 @@ Since `powershell.exe` was used for network communication, we will investigate w
 Since we identified a possible C2-related connection, the next step is to investigate whether any Living off the Land ([LOLBAS](https://lolbas-project.github.io/)) utilities were used to communicate with other systems or download additional tools and payloads.
 
 We will focus on commonly abused utilities that can be used for **ingress tool transfer**, as described in [MITRE ATT&CK](https://attack.mitre.org/techniques/T1105/).
-![MITRE Ingress Tools](<assets/investigations/Hunting C2 Ingress Tool Transfer/1.png>)
+![MITRE ATT&CK Ingress Tool Transfer Technique](<assets/investigations/Hunting C2 Ingress Tool Transfer/1.png>)
 
 I started by querying Sysmon `Event ID 1` (Process Creation) and filtering for commonly abused command-line utilities to identify suspicious download commands and potential ingress tool transfer activity.
 
@@ -94,7 +94,7 @@ index="aa15cbf9"
     | sort - _time
 ```
 
-![Hunting tool transfer](<assets/investigations/Hunting C2 Ingress Tool Transfer/2.png>)
+![Potential Ingress Tool Transfer Commands](<assets/investigations/Hunting C2 Ingress Tool Transfer/2.png>)
 
 The results show two suspicious download commands involving `PowerShell` and `Certutil` on the compromised endpoint `WKS-4F1D.avongate.local`.
 
@@ -120,7 +120,7 @@ EventID=11
 | sort _time
 ```
 
-![Hunting Downloaded Files ](<assets/investigations/Hunting C2 Ingress Tool Transfer/3.png>)
+![Downloaded File Creation Events](<assets/investigations/Hunting C2 Ingress Tool Transfer/3.png>)
 
 The results confirmed the creation of both files
 - `dghelper.dll` was created at `22:29:50` by `powershell.exe` (PID 2748).
@@ -151,7 +151,7 @@ index="aa15cbf9"
     | sort _time
 ```
 
-![Hunting tool transfer](<assets/investigations/Hunting C2 Ingress Tool Transfer/5.png>)
+![Post-Transfer Execution Activity](<assets/investigations/Hunting C2 Ingress Tool Transfer/5.png>)
 
 The results confirmed that `mimi.exe` was executed on the compromised endpoint at `22:31:33` under `NT AUTHORITY\SYSTEM` (PID 9296).
 

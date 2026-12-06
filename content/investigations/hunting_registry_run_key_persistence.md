@@ -125,7 +125,7 @@ index="aa15cbf9"
 
 During the investigation, multiple Registry-based autostart entries were identified.<br>
 While some appeared to be associated with legitimate applications, one entry stood out as suspicious.<br>
-![Lookup table output](<assets/investigations/Hunting Registry Run Key Persistence/1.png>)
+![Registry Run Key Lookup Table](<assets/investigations/Hunting Registry Run Key Persistence/1.png>)
 
 
 It was configured under the machine-wide `Run` key with the value `Updater`, pointing to `rundll32 C:\Windows\System32\dghelper.dll,MainFunc`. 
@@ -145,7 +145,7 @@ index="aa15cbf9"
     | table _time, Computer, User, Image, CommandLine, ParentCommandLine
     | sort - _time
 ```
-![Tracing the execution](<assets/investigations/Hunting Registry Run Key Persistence/2.png>)
+![Tracing the Malicious Process Execution](<assets/investigations/Hunting Registry Run Key Persistence/2.png>)
 The results revealed a PowerShell command that downloaded the DLL from `10.0.2.6` and saved it to `C:\Windows\System32`.<br>
 Shortly after, `reg.exe` added the `Updater` value to the Registry Run key, configuring the DLL to execute through `rundll32`.<br><br> 
 Both events showed `cmd.exe` as the parent command line, indicating that both `PowerShell` and `reg.exe` were launched by a command prompt process.
@@ -158,7 +158,7 @@ index="aa15cbf9"
     | table _time, CommandLine, ParentCommandLine, ProcessId, ParentProcessId
     | sort - _time
 ```
-![Process execution](<assets/investigations/Hunting Registry Run Key Persistence/3.png>)
+![Suspicious Process Execution Evidence](<assets/investigations/Hunting Registry Run Key Persistence/3.png>)
 At this point, we reached the same finding discussed in the previous investigation: `cmd.exe (PID 3916)` was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable `C:\Windows\THybZSNv.exe`.<br>
 

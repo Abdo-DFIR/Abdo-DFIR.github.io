@@ -550,7 +550,7 @@ section > .wrap { padding-block: 40px; }
 .prose figure { margin: 0 0 24px; }
 .prose figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
 .prose figure img:hover { border-color: var(--accent); }
-.prose figcaption { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 8px; }
+.prose figcaption { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; font-weight: 500; }
 
 .image-viewer { position: fixed; inset: 0; margin: auto; max-width: min(96vw, 1400px); max-height: 96vh; max-height: 96dvh; padding: 48px 16px 16px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--fg); }
 .image-viewer::backdrop { background: rgba(0, 0, 0, 0.82); }

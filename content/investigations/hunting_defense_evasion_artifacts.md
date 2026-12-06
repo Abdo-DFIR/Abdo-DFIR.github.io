@@ -61,7 +61,7 @@ index="aa15cbf9"
     EventID=1102
     | table _time, Computer, Channel, EventID, ProcessID, SubjectUserName, Name
 ```
-![Security Event ID 1102 results](<assets/investigations/Hunting Defense Evasion Artifacts/1.png>)
+![Security Log Event ID 1102 Results](<assets/investigations/Hunting Defense Evasion Artifacts/1.png>)
 
 The results show that the Security event log was cleared on `WKS-4F1D.avongate.local` at `2025-06-11 22:30:49`.
 
@@ -72,7 +72,7 @@ index="aa15cbf9"
     EventID=104
     | table _time, Computer, Channel, EventID, Name, object, action
 ```
-![System Event ID 104 results](<assets/investigations/Hunting Defense Evasion Artifacts/5.png>)
+![System Log Event ID 104 Results](<assets/investigations/Hunting Defense Evasion Artifacts/5.png>)
 
 Together, Event IDs `1102` and `104` confirm that the adversary cleared event logs to hide malicious activity.
 
@@ -89,7 +89,7 @@ source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=1
 | table _time, Computer, Image, CommandLine, ParentCommandLine ,ProcessId, ParentProcessId
 | sort - _time
 ```
-![evasion](<assets/investigations/Hunting Defense Evasion Artifacts/4.png>)
+![Defense Evasion Artifact Analysis](<assets/investigations/Hunting Defense Evasion Artifacts/4.png>)
 The results show commands used to clear the System and Application event logs.
 
 - **Security**: `wevtutil cl Security` at 22:30:48.
@@ -113,7 +113,7 @@ index="aa15cbf9"
         ParentProcessId, ProcessGuid
     | sort _time
 ```
-![Parent process of cmd.exe](<assets/investigations/Hunting Defense Evasion Artifacts/3.png>)
+![Parent Process for cmd.exe](<assets/investigations/Hunting Defense Evasion Artifacts/3.png>)
 
 `THybZSNv.exe` launched the suspicious `cmd.exe` process responsible for clearing the Windows event logs. <br><br>
 This executable was previously investigated in my blog **Hunting Suspicious Command Execution Artifacts**.

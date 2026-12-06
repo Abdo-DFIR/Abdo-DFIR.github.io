@@ -37,7 +37,7 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../investigations/index.html">← Investigations</a>
-  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-11-17">Nov 2026</time><span>6 min read</span></div>
+  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-11-17">Nov 2026</time><span>7 min read</span></div>
   <h1>Hunting Registry Run Key Persistence</h1>
   <p class="summary">A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.</p>
   <a class="lab-source" href="https://tcm-sec.com/academy/security-operations-soc-201/" target="_blank" rel="noopener noreferrer"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></a>
@@ -182,7 +182,7 @@ to configure how Splunk accesses and uses the uploaded lookup table.</p>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
 <p>During the investigation, multiple Registry-based autostart entries were identified.<br>
 While some appeared to be associated with legitimate applications, one entry stood out as suspicious.<br>
-<figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/1.png" alt="Lookup table output" loading="lazy" width="1288" height="125"></figure></p>
+<figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/1.png" alt="Registry Run Key Lookup Table" loading="lazy" width="1288" height="125"><figcaption>Figure 1: Registry Run Key Lookup Table</figcaption></figure></p>
 <p>It was configured under the machine-wide <code>Run</code> key with the value <code>Updater</code>, pointing to <code>rundll32 C:\Windows\System32\dghelper.dll,MainFunc</code>. </p>
 <p>The Registry modification was performed by <code>reg.exe</code> under the <code>NT AUTHORITY\SYSTEM</code> account.<br></p>
 <p>This finding will be examined further by investigating the process responsible for creating the entry and reconstructing its execution chain.</p>
@@ -194,7 +194,7 @@ While some appeared to be associated with legitimate applications, one entry sto
     EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> <span class="hljs-string">&quot;dghelper.dll&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, Image, CommandLine, ParentCommandLine
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/2.png" alt="Tracing the execution" loading="lazy" width="1870" height="157"></figure>
+<p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/2.png" alt="Tracing the Malicious Process Execution" loading="lazy" width="1870" height="157"><figcaption>Figure 2: Tracing the Malicious Process Execution</figcaption></figure>
 The results revealed a PowerShell command that downloaded the DLL from <code>10.0.2.6</code> and saved it to <code>C:\Windows\System32</code>.<br>
 Shortly after, <code>reg.exe</code> added the <code>Updater</code> value to the Registry Run key, configuring the DLL to execute through <code>rundll32</code>.<br><br> 
 Both events showed <code>cmd.exe</code> as the parent command line, indicating that both <code>PowerShell</code> and <code>reg.exe</code> were launched by a command prompt process.</p>
@@ -204,7 +204,7 @@ Both events showed <code>cmd.exe</code> as the parent command line, indicating t
     EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> <span class="hljs-string">&quot;dghelper.dll&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, CommandLine, ParentCommandLine, ProcessId, ParentProcessId
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/3.png" alt="Process execution" loading="lazy" width="1875" height="154"></figure>
+<p><figure><img src="../../assets/investigations/Hunting Registry Run Key Persistence/3.png" alt="Suspicious Process Execution Evidence" loading="lazy" width="1875" height="154"><figcaption>Figure 3: Suspicious Process Execution Evidence</figcaption></figure>
 At this point, we reached the same finding discussed in the previous investigation: <code>cmd.exe (PID 3916)</code> was responsible for launching several suspicious commands.<br>
 As established in the previous investigation, its parent process was the suspicious executable <code>C:\Windows\THybZSNv.exe</code>.<br></p>
 <p>The execution chain and activities associated with this process were previously investigated and documented in the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>.</p>

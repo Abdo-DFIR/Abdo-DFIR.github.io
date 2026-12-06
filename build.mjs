@@ -134,7 +134,9 @@ marked.use({
       return `<div class="code${highlightedClass}"><div class="cap"><span class="code-language">${esc(l || 'text')}</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>${highlighted}</code></pre></div>\n`;
     },
     image({ href, title, text }) {
-      const cap = title ? `<figcaption>${esc(title)}</figcaption>` : '';
+      const caption = title || text;
+      ctx.figure = (ctx.figure || 0) + 1;
+      const cap = caption ? `<figcaption>Figure ${ctx.figure}: ${esc(caption)}</figcaption>` : '';
       return `<figure><img src="${esc(fixUrl(href))}" alt="${esc(text)}" loading="lazy"${imageSizeAttributes(href)}>${cap}</figure>`;
     },
     paragraph({ tokens }) {
@@ -172,7 +174,7 @@ function renderMarkdown(md, base) {
     blocks.push({ type, arg: arg.trim(), inner });
     return `\n\n<!--BLOCK:${blocks.length - 1}-->\n\n`;
   });
-  ctx = { base, heads: [], used: new Set() };
+  ctx = { base, heads: [], used: new Set(), figure: 0 };
   let html = marked.parse(md);
   const heads = ctx.heads;
   html = html.replace(/<!--BLOCK:(\d+)-->/g, (_, i) => renderBlock(blocks[+i]));

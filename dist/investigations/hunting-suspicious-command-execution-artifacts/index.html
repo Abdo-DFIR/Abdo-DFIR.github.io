@@ -92,7 +92,7 @@ The investigation focused on tracing the source of the activity, analyzing relat
 <h3 id="stage-1-initial-investigating-powershell-downloading-a-dll">Stage 1: Initial investigating, PowerShell downloading a DLL</h3>
 <p>First, we identify the available data sources within our Splunk indexes using the following SPL query:</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code><span class="hljs-operator">|</span> <span class="hljs-keyword">metadata</span> type<span class="hljs-operator">=</span>sources index<span class="hljs-operator">=</span><span class="hljs-operator">*</span></code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/1.png" alt="Available data sources in Splunk" loading="lazy" width="1062" height="325"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/1.png" alt="Available Splunk Data Sources" loading="lazy" width="1062" height="325"><figcaption>Figure 1: Available Splunk Data Sources</figcaption></figure>
 <p>Since Sysmon telemetry is available in our environment, we will focus our investigation on Sysmon events.</p>
 <p>We begin by examining <em><code>powershell.exe</code></em> using Sysmon <em><code>Event ID 1</code></em> (Process Creation), which records newly created processes and provides details about the image using the following query.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
@@ -100,7 +100,7 @@ The investigation focused on tracing the source of the activity, analyzing relat
     EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> 
     Image<span class="hljs-operator">=</span><span class="hljs-operator">*</span>\\powershell.exe<span class="hljs-operator">*</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">stats</span> count <span class="hljs-keyword">by</span> Image</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/2.png" alt="powershell.exe image paths" loading="lazy" width="858" height="138"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/2.png" alt="PowerShell Executable Image Paths" loading="lazy" width="858" height="138"><figcaption>Figure 2: PowerShell Executable Image Paths</figcaption></figure>
 <p>We identified two different paths for <em><code>powershell.exe</code></em>: one located in <em><code>C:\Windows\System32</code></em>, which is the native 64-bit version, and another in <em><code>C:\Windows\SysWOW64</code></em>, which is the 32-bit version.<br><br>
 However, the presence of both executables is normal Windows behavior and does not indicate malicious activity by itself.</p>
 <p>To get a clearer picture of PowerShell execution, we filter Sysmon <em><code>Event ID 1</code></em> events and examine the timestamp, user, executable path, parent process, and command-line arguments.</p>
@@ -110,12 +110,12 @@ However, the presence of both executables is normal Windows behavior and does no
     Image<span class="hljs-operator">=</span><span class="hljs-operator">*</span>\\powershell.exe<span class="hljs-operator">*</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, user, Image, ParentImage, CommandLine, ParentCommandLine
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/3.png" alt="PowerShell process creation events" loading="lazy" width="1867" height="456"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/3.png" alt="PowerShell Process Creation Events" loading="lazy" width="1867" height="456"><figcaption>Figure 3: PowerShell Process Creation Events</figcaption></figure>
 <p>At first look, I noticed a process named <em><code>CompatTelRunner.exe</code></em>. Its <em><code>ParentCommandLine</code></em> showed:</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">bash</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>powershell.exe -ExecutionPolicy Restricted -Command</code></pre></div>
 <p>To better understand this process and determine whether its execution is legitimate or suspicious, 
 I started researching it using <strong><a href="https://echotrail.io/" target="_blank" rel="noopener noreferrer">EchoTrail</a></strong> to examine its typical behavior and execution context.</p>
-<p><figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/4.png" alt="EchoTrail" loading="lazy" width="1159" height="494"></figure>
+<p><figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/4.png" alt="EchoTrail Process Reputation Analysis" loading="lazy" width="1159" height="494"><figcaption>Figure 4: EchoTrail Process Reputation Analysis</figcaption></figure>
 We can&#39;t classify <em><code>CompatTelRunner.exe</code></em> as malicious yet. It is a legitimate Windows Compatibility Telemetry component. <br></p>
 <p>However, while reviewing the query results, I noticed something more suspicious.<br></p>
 <p>While reviewing the same results, something more suspicious appeared. The 32-bit instance running from <em><code>C:\Windows\SysWOW64</code></em> had an unusual command line:</p>
@@ -137,7 +137,7 @@ which records PowerShell command invocations and their bound parameters.</p>
     EventID<span class="hljs-operator">=</span><span class="hljs-number">4103</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">where</span> <span class="hljs-keyword">Not</span> <span class="hljs-keyword">like</span>(Payload, <span class="hljs-string">&quot;%.inf%&quot;</span>)
     <span class="hljs-operator">|</span> <span class="hljs-keyword">stats</span> count <span class="hljs-keyword">by</span> Payload</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/5.png" alt="PowerShell module logging payload" loading="lazy" width="1859" height="156"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/5.png" alt="PowerShell Module Logging Payload" loading="lazy" width="1859" height="156"><figcaption>Figure 5: PowerShell Module Logging Payload</figcaption></figure>
 <p>The event confirmed that <em><code>Invoke-WebRequest</code></em> was invoked with a URL pointing to <em><code>http://10[.]0[.]2[.]6/dghelper.dll</code></em> and an output path of <em><code>C:\Windows\System32\dghelper.dll</code></em>. <br>
 This supports the previous finding and gives us pivot points, so we need some questions:</p>
 <ul>
@@ -155,7 +155,7 @@ This supports the previous finding and gives us pivot points, so we need some qu
     <span class="hljs-string">&quot;10.0.2.6&quot;</span> 
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer SourceIp SourcePort DestinationIp DestinationPort  Protocol 
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/7.png" alt="Network connections to 10.0.2.6" loading="lazy" width="1847" height="143"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/7.png" alt="Network Connections to 10.0.2.6" loading="lazy" width="1847" height="143"><figcaption>Figure 6: Network Connections to 10.0.2.6</figcaption></figure>
 <p>There is no evidence of other victim machines communicating with <em><code>10.0.2.6</code></em> in the available telemetry. The only observed communication was from <em><code>10.0.2.7</code></em>.</p>
 <p>Next, we need to determine when <em><code>dghelper.dll</code></em> was created, which computer it was created on, and under which user account.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> `
@@ -163,7 +163,7 @@ This supports the previous finding and gives us pivot points, so we need some qu
     TargetFilename<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\dghelper.dll&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User Image TargetFilename
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/6.png" alt="dghelper.dll file creation event" loading="lazy" width="1788" height="78"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/6.png" alt="dghelper.dll File Creation Event" loading="lazy" width="1788" height="78"><figcaption>Figure 7: dghelper.dll File Creation Event</figcaption></figure>
 <p>At <strong>2025-06-11 22:29:50</strong> <em><code>dghelper.dll</code></em> was created in  <em><code>C:\Windows\SysWOW64\dghelper.dll</code></em> on <em><code>WKS-4F1D.avongate.local</code></em>.
 under <em><code>NT AUTHORITY\SYSTEM</code></em> account wtich indicates high privileges. </p>
 <hr>
@@ -174,12 +174,12 @@ under <em><code>NT AUTHORITY\SYSTEM</code></em> account wtich indicates high pri
     EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> <span class="hljs-string">&quot;10.0.2.6&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host user Image CommandLine MD5
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/8.png" alt="certutil downloading mimi.exe" loading="lazy" width="1760" height="178"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/8.png" alt="Certutil Downloading mimi.exe" loading="lazy" width="1760" height="178"><figcaption>Figure 8: Certutil Downloading mimi.exe</figcaption></figure>
 <p>It seems that the adversary used <em><code>certutil.exe</code></em> to retrieve <em><code>mimi.exe</code></em> from <em><code>10.0.2.6</code></em> over HTTP and save it to <em><code>C:\Windows\System32\mimi.exe</code></em>. <br>
 I also obtained the hash value of <em><code>mimi.exe</code></em> to start the intelligence investigation. <br></p>
-<p><figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/9.png" alt="mimi.exe hash value" loading="lazy" width="875" height="163"></figure>
+<p><figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/9.png" alt="mimi.exe SHA-256 Hash" loading="lazy" width="875" height="163"><figcaption>Figure 9: mimi.exe SHA-256 Hash</figcaption></figure>
 Searching the MD5 <em><code>29efd64dd3c7fe1e2b022b7ad73a1ba5</code></em> on <strong><a href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">Virustotal</a></strong> returned a malicious verdict.</p>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/10.png" alt="VirusTotal result for mimi.exe" loading="lazy" width="800" height="174"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/10.png" alt="VirusTotal Results for mimi.exe" loading="lazy" width="800" height="174"><figcaption>Figure 10: VirusTotal Results for mimi.exe</figcaption></figure>
 <p><strong><a href="https://www.virustotal.com/gui/home/upload" target="_blank" rel="noopener noreferrer">Virustotal</a></strong> identified the file as <em><code>mimikatz.exe</code></em>, a tool commonly associated with credential dumping. </p>
 <hr>
 <h3 id="stage-4-root-cause-tracing-the-parent-chain">Stage 4: Root cause, tracing the parent chain</h3>
@@ -189,7 +189,7 @@ Searching the MD5 <em><code>29efd64dd3c7fe1e2b022b7ad73a1ba5</code></em> on <str
     ParentProcessId<span class="hljs-operator">=</span><span class="hljs-number">3916</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host user Image CommandLine
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/11.png" alt="Child processes of PID 3916" loading="lazy" width="1812" height="646"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/11.png" alt="Child Processes of PID 3916" loading="lazy" width="1812" height="646"><figcaption>Figure 11: Child Processes of PID 3916</figcaption></figure>
 <p>Now, things are getting interesting! A lot of suspicious activity is happening here. <br><br></p>
 <p>Multiple suspicious activities have been identified, including Discovery, Defense Evasion, Persistence, and Command and Control (C2). 
 Each tactic will be investigated in depth in a dedicated case study post.</p>
@@ -199,7 +199,7 @@ Each tactic will be investigated in depth in a dedicated case study post.</p>
     ProcessId<span class="hljs-operator">=</span><span class="hljs-number">3916</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Image, ParentImage
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/12.png" alt="Parent process of PID 3916" loading="lazy" width="1508" height="83"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/12.png" alt="Parent Process of PID 3916" loading="lazy" width="1508" height="83"><figcaption>Figure 12: Parent Process of PID 3916</figcaption></figure>
 <p>PID <em><code>3916</code></em> belongs to <em><code>cmd.exe</code></em>, and its <code>ParentImage</code> points to a suspicious executable named <em><code>C:\Windows\THybZSNv.exe</code></em>.</p>
 <hr>
 <h3 id="stage-5-the-service-behind-the-executable">Stage 5: The service behind the executable</h3>
@@ -210,14 +210,14 @@ Each tactic will be investigated in depth in a dedicated case study post.</p>
     Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;C:\\Windows\\THybZSNv.exe&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, host, user, Image, ParentImage, CommandLine, ParentCommandLine
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/13.png" alt="THybZSNv.exe process creation" loading="lazy" width="1845" height="131"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/13.png" alt="THybZSNv.exe Process Creation" loading="lazy" width="1845" height="131"><figcaption>Figure 13: THybZSNv.exe Process Creation</figcaption></figure>
 <p>Now it&#39;s clear that <em><code>THybZSNv.exe</code></em> is a suspicious executable running as a Windows service from <em><code>C:\Windows\THybZSNv.exe</code></em>, launched by <em><code>services.exe</code></em>. <br><br>
 Its MD5 is <em><code>6983f7001de10f4d19fc2d794c3eb534</code></em>, and the analysis also flagged the file as malicious.</p>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/15.png" alt="VirusTotal result for THybZSNv.exe" loading="lazy" width="1061" height="193"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/15.png" alt="VirusTotal Results for THybZSNv.exe" loading="lazy" width="1061" height="193"><figcaption>Figure 14: VirusTotal Results for THybZSNv.exe</figcaption></figure>
 <p>To find the service name that runs this file, we examine Event ID <em><code>7045</code></em>, which is generated when a new service is installed.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> EventCode<span class="hljs-operator">=</span><span class="hljs-number">7045</span>
 <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time ServiceName ImagePath ProcessID</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/14.png" alt="Service installation event 7045" loading="lazy" width="1128" height="91"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/14.png" alt="Windows Service Installation Event 7045" loading="lazy" width="1128" height="91"><figcaption>Figure 15: Windows Service Installation Event 7045</figcaption></figure>
 <p>The service name is <em><code>PtQC</code></em>, with the executable path <em><code>%SystemRoot%\THybZSNv.exe</code></em> and <em><code>PID 728</code></em>.</p>
 <hr>
 <h3 id="stage-6-rebuilding-the-process-tree">Stage 6: Rebuilding the process tree</h3>
@@ -234,7 +234,7 @@ Its MD5 is <em><code>6983f7001de10f4d19fc2d794c3eb534</code></em>, and the analy
     <span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> tree<span class="hljs-operator">=</span><span class="hljs-string">&quot;*THybZSNv.exe&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> tree
 </code></pre></div>
-<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/16.png" alt="PStree output for THybZSNv.exe" loading="lazy" width="1875" height="550"></figure>
+<figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/16.png" alt="PStree Process Hierarchy for THybZSNv.exe" loading="lazy" width="1875" height="550"><figcaption>Figure 16: PStree Process Hierarchy for THybZSNv.exe</figcaption></figure>
 <p>This completes the first stage of the investigation: the process execution chain is established, the suspicious activities are identified, and the execution timeline is reconstructed.<br><br>
 In the next stages, we will investigate the identified activities across the Discovery, Defense Evasion, and Persistence tactics. Command and Control (C2) will be covered in a separate case study.</p>
 <h2 id="reconstructed-process-execution-tree">Reconstructed Process Execution Tree</h2>

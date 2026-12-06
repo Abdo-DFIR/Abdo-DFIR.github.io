@@ -67,8 +67,6 @@ The investigation is divided into three stages: hunting for service creation, id
 
 ### Stage 1: Hunting For Service Creation
 
-![Lab source: SOC 201 Course Labs – TCM Security](<assets/investigations/Hunting Lateral Movement Artifacts/1.png>)
-
 ```SPL
 index=aa15cbf9 EventCode=7045
 | table _time host ServiceName ImagePath ServiceType StartType AccountName

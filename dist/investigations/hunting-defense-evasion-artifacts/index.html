@@ -91,14 +91,14 @@ we started a new threat-hunting investigation in Splunk to examine how the attac
     source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Security&quot;</span> 
     EventID<span class="hljs-operator">=</span><span class="hljs-number">1102</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, Channel, EventID, ProcessID, SubjectUserName, Name</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/1.png" alt="Security Event ID 1102 results" loading="lazy" width="1778" height="111"></figure>
+<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/1.png" alt="Security Log Event ID 1102 Results" loading="lazy" width="1778" height="111"><figcaption>Figure 1: Security Log Event ID 1102 Results</figcaption></figure>
 <p>The results show that the Security event log was cleared on <code>WKS-4F1D.avongate.local</code> at <code>2025-06-11 22:30:49</code>.</p>
 <p>I also searched for Event ID <code>104</code> to check for additional evidence of Windows event log clearing.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
     source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:System&quot;</span> 
     EventID<span class="hljs-operator">=</span><span class="hljs-number">104</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, Channel, EventID, Name, object, action</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/5.png" alt="System Event ID 104 results" loading="lazy" width="1797" height="186"></figure>
+<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/5.png" alt="System Log Event ID 104 Results" loading="lazy" width="1797" height="186"><figcaption>Figure 2: System Log Event ID 104 Results</figcaption></figure>
 <p>Together, Event IDs <code>1102</code> and <code>104</code> confirm that the adversary cleared event logs to hide malicious activity.</p>
 <hr>
 <h3 id="stage-2-finding-the-command-responsible">Stage 2: Finding the command responsible</h3>
@@ -109,7 +109,7 @@ source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWin
 <span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\wevtutil.exe&quot;</span> <span class="hljs-keyword">AND</span> CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*cl*&quot;</span>
 <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, Image, CommandLine, ParentCommandLine ,ProcessId, ParentProcessId
 <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<p><figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/4.png" alt="evasion" loading="lazy" width="1886" height="182"></figure>
+<p><figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/4.png" alt="Defense Evasion Artifact Analysis" loading="lazy" width="1886" height="182"><figcaption>Figure 3: Defense Evasion Artifact Analysis</figcaption></figure>
 The results show commands used to clear the System and Application event logs.</p>
 <ul>
 <li><strong>Security</strong>: <code>wevtutil cl Security</code> at 22:30:48.</li>
@@ -128,7 +128,7 @@ The results show commands used to clear the System and Application event logs.</
         ParentImage, ParentCommandLine, ProcessId,
         ParentProcessId, ProcessGuid
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/3.png" alt="Parent process of cmd.exe" loading="lazy" width="1876" height="142"></figure>
+<figure><img src="../../assets/investigations/Hunting Defense Evasion Artifacts/3.png" alt="Parent Process for cmd.exe" loading="lazy" width="1876" height="142"><figcaption>Figure 4: Parent Process for cmd.exe</figcaption></figure>
 <p><code>THybZSNv.exe</code> launched the suspicious <code>cmd.exe</code> process responsible for clearing the Windows event logs. <br><br>
 This executable was previously investigated in my blog <strong>Hunting Suspicious Command Execution Artifacts</strong>.</p>
 <hr>

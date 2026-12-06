@@ -95,7 +95,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
     source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
     EventID<span class="hljs-operator">=</span><span class="hljs-number">3</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, Image, SourceIp, SourcePort, DestinationIp, DestinationPort, Protocol</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/4.png" alt="Network Activity" loading="lazy" width="1898" height="169"></figure>
+<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/4.png" alt="Suspicious Network Connection Activity" loading="lazy" width="1898" height="169"><figcaption>Figure 1: Suspicious Network Connection Activity</figcaption></figure>
 <p>The Sysmon <code>Event ID 3</code> results identified a TCP connection initiated by <code>powershell.exe</code> from the compromised computer (<code>WKS-4F1D.avongate.local</code>, IP address <code>10.0.2.7</code>) to the internal IP address <code>10.0.2.6</code> over port <code>80 (HTTP)</code>.<br></p>
 <p>The destination IP <code>10.0.2.6</code> belongs to the private IPv4 range <code>(10.0.0.0/8)</code>, meaning it is an internal address.The attacker may have used an internal machine as a server to store and deliver malicious tools to the compromised endpoint. Further investigation is needed to confirm its role.</p>
 <p>Since <code>powershell.exe</code> was used for network communication, we will investigate whether the attacker used other Living off the Land (<a href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS</a>) tools to communicate and download additional payloads.</p>
@@ -103,7 +103,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
 <h3 id="stage-2-hunting-c2-ingress-tool-transfer">Stage 2: Hunting C2 Ingress Tool Transfer</h3>
 <p>Since we identified a possible C2-related connection, the next step is to investigate whether any Living off the Land (<a href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS</a>) utilities were used to communicate with other systems or download additional tools and payloads.</p>
 <p>We will focus on commonly abused utilities that can be used for <strong>ingress tool transfer</strong>, as described in <a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">MITRE ATT&amp;CK</a>.
-<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/1.png" alt="MITRE Ingress Tools" loading="lazy" width="934" height="402"></figure></p>
+<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/1.png" alt="MITRE ATT&amp;CK Ingress Tool Transfer Technique" loading="lazy" width="934" height="402"><figcaption>Figure 2: MITRE ATT&amp;CK Ingress Tool Transfer Technique</figcaption></figure></p>
 <p>I started by querying Sysmon <code>Event ID 1</code> (Process Creation) and filtering for commonly abused command-line utilities to identify suspicious download commands and potential ingress tool transfer activity.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
     source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
@@ -112,7 +112,7 @@ The investigation focuses on identifying suspicious network connections, LOLBAS 
     <span class="hljs-keyword">AND</span> (CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*http*&quot;</span> <span class="hljs-keyword">OR</span> CommandLine<span class="hljs-operator">=</span><span class="hljs-string">&quot;*https*&quot;</span>)
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer Image CommandLine ParentImage ParentCommandLine    
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/2.png" alt="Hunting tool transfer" loading="lazy" width="1886" height="248"></figure>
+<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/2.png" alt="Potential Ingress Tool Transfer Commands" loading="lazy" width="1886" height="248"><figcaption>Figure 3: Potential Ingress Tool Transfer Commands</figcaption></figure>
 <p>The results show two suspicious download commands involving <code>PowerShell</code> and <code>Certutil</code> on the compromised endpoint <code>WKS-4F1D.avongate.local</code>.</p>
 <ul>
 <li><strong>PowerShell:</strong> Used <code>Invoke-WebRequest</code> to download <code>dghelper.dll</code> from <code>10.0.2.6</code> and save it under <code>C:\Windows\System32\</code>.</li>
@@ -130,7 +130,7 @@ EventID<span class="hljs-operator">=</span><span class="hljs-number">11</span>
  <span class="hljs-keyword">OR</span> TargetFilename<span class="hljs-operator">=</span><span class="hljs-string">&quot;*mimi.exe&quot;</span>)
 <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User Image TargetFilename ProcessId
 <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/3.png" alt="Hunting Downloaded Files " loading="lazy" width="1888" height="101"></figure>
+<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/3.png" alt="Downloaded File Creation Events" loading="lazy" width="1888" height="101"><figcaption>Figure 4: Downloaded File Creation Events</figcaption></figure>
 <p>The results confirmed the creation of both files</p>
 <ul>
 <li><code>dghelper.dll</code> was created at <code>22:29:50</code> by <code>powershell.exe</code> (PID 2748).</li>
@@ -152,7 +152,7 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
     )
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User CommandLine ProcessId   
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/5.png" alt="Hunting tool transfer" loading="lazy" width="1890" height="179"></figure>
+<figure><img src="../../assets/investigations/Hunting C2 Ingress Tool Transfer/5.png" alt="Post-Transfer Execution Activity" loading="lazy" width="1890" height="179"><figcaption>Figure 5: Post-Transfer Execution Activity</figcaption></figure>
 <p>The results confirmed that <code>mimi.exe</code> was executed on the compromised endpoint at <code>22:31:33</code> under <code>NT AUTHORITY\SYSTEM</code> (PID 9296).</p>
 <p>Additionally, the attacker created a registry Run key named <code>Updater</code>, configured to execute <code>dghelper.dll</code> through <code>rundll32.exe</code> using the <code>MainFunc</code> export.</p>
 <p>We further analyzed the suspicious command execution and registry persistence activity in the following investigations:</p>

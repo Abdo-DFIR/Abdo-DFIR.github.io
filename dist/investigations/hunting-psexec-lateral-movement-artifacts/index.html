@@ -95,7 +95,6 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <p>The investigation is divided into three stages: hunting for service creation, identifying named pipe activity, and investigating remote process execution to uncover potential PsExec-based lateral movement.</p>
 <hr>
 <h3 id="stage-1-hunting-for-service-creation">Stage 1: Hunting For Service Creation</h3>
-<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/1.png" alt="Lab source: SOC 201 Course Labs – TCM Security" loading="lazy"></figure>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 EventCode<span class="hljs-operator">=</span><span class="hljs-number">7045</span>
 <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host ServiceName ImagePath ServiceType StartType AccountName
 <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
