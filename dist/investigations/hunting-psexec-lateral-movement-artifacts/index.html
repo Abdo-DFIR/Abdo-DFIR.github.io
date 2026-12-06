@@ -44,7 +44,7 @@
   <div class="tags art-tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag">PsExec</span><span class="tag att">T1021</span><span class="tag att">T1543</span><span class="tag att">T1559</span><span class="tag att">S0029</span></div>
 </div></section>
 <div class="layout"><div class="wrap">
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#1-key-differences">1. Key Differences</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
   <div class="prose"><h2 id="scenario">Scenario</h2>
 <p>Following the suspicious activities identified during the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, 
 we suspect the attacker may be attempting to move laterally across the network using <strong>PsExec</strong> to execute commands remotely on additional Windows hosts.
@@ -85,47 +85,39 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <li>Correlate authentication events and network connections to identify source and destination hosts.</li>
 </ul>
 </div><h2 id="hunting-analysis">Hunting &amp; Analysis</h2>
-<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer">previous investigation</a>, this hunt investigates suspicious network activity, downloaded files, and their execution.</p>
-<p>The investigation is divided into 4 stages, covering network activity, file transfers, file creation, and execution.</p>
+<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, this investigation shifts focus to potential lateral movement using PsExec.
+<strong>PsExec</strong> is commonly used for remote command execution on Windows systems.</p>
+<p><strong>Two implementations are relevant to this hunt:</strong></p>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/psexec" target="_blank" rel="noopener noreferrer"><strong>Sysinternals PsExec:</strong></a> Typically uses the fixed service name <code>PSEXESVC</code> and executable name <code>PSEXESVC.exe</code>.</li>
+<li><a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a> Uses the <code>RemComSvc</code> service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.</li>
+</ul>
+<p>The investigation is divided into three stages: hunting for service creation, identifying named pipe activity, and investigating remote process execution to uncover potential PsExec-based lateral movement.</p>
 <hr>
-<h2 id="1-key-differences">1. Key Differences</h2>
-<h3 id="sysinternals-psexec">Sysinternals PsExec</h3>
-<p><code>PsExec.exe</code></p>
-<p>A native Windows remote administration utility developed by Microsoft Sysinternals.</p>
-<ul>
-<li>Deploys <code>PSEXESVC.exe</code> to the remote host.</li>
-<li>Creates and starts a Windows service named <code>PSEXESVC</code>.</li>
-<li>Uses SMB for file transfer and named pipes for remote command execution and communication.</li>
-</ul>
-<h3 id="impacket-psexec">Impacket PsExec</h3>
-<p><code>psexec.py</code></p>
-<p>A Python-based implementation of PsExec included in the Impacket toolkit.</p>
-<ul>
-<li>Uses SMB to access the remote administrative share (<code>ADMIN$</code>).</li>
-<li>Uploads the <code>RemComSvc</code> service binary, typically using a randomly generated filename.</li>
-<li>Creates and starts a service with a randomly generated name by default.</li>
-<li>Uses named pipes to handle remote command execution and standard input/output.</li>
-</ul>
-<p><strong>DFIR Consideration:</strong> Do not rely exclusively on fixed service or executable names when hunting for Impacket PsExec activity. Prioritize correlating service installation events, file creation in administrative shares, SMB connections, process execution, and named pipe activity.</p>
 <h3 id="stage-1-hunting-for-service-creation">Stage 1: Hunting For Service Creation</h3>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/1.png" alt="Lab source: SOC 201 Course Labs – TCM Security" loading="lazy"></figure>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 EventCode<span class="hljs-operator">=</span><span class="hljs-number">7045</span>
 <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host ServiceName ImagePath ServiceType StartType AccountName
 <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> EventID<span class="hljs-operator">=</span><span class="hljs-number">13</span> 
+TargetObject<span class="hljs-operator">=</span><span class="hljs-string">&quot;HKLM\\System\\CurrentControlSet\\Services\\*\\ImagePath&quot;</span>
+<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time, Computer, User, TargetObject, Details, Image, ProcessId
+<span class="hljs-operator">|</span> <span class="hljs-keyword">stats</span> values(TargetObject) <span class="hljs-keyword">as</span> TargetObject, values(Details) <span class="hljs-keyword">as</span> Details <span class="hljs-keyword">by</span> Computer, Image</code></pre></div>
 <hr>
 <h3 id="stage-2-hunting-for-named-pipe-activity">Stage 2: Hunting for Named Pipe Activity</h3>
-<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span>
-(EventCode<span class="hljs-operator">=</span><span class="hljs-number">17</span> <span class="hljs-keyword">OR</span> EventCode<span class="hljs-operator">=</span><span class="hljs-number">18</span>)
-<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host EventCode Image ProcessId PipeName
-<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
-<hr>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span><span class="hljs-string">&quot;aa15cbf9&quot;</span> 
+source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> (EventID<span class="hljs-operator">=</span><span class="hljs-number">17</span> <span class="hljs-keyword">OR</span> EventID<span class="hljs-operator">=</span><span class="hljs-number">18</span>)
+EventType<span class="hljs-operator">=</span><span class="hljs-string">&quot;*Pipe*&quot;</span>
+<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time Computer User ,EventID, EventType, PipeName, Image, ProcessId
+<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> <span class="hljs-operator">-</span> _time
+</code></pre></div>
 <h3 id="stage-3-hunting-for-remote-process-execution">Stage 3: Hunting for Remote Process Execution</h3>
-<div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index=aa15cbf9 source=&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot; EventCode=1
-| search Image=&quot;*\\THybZSNv.exe&quot; 
-    OR ParentImage=&quot;*\\THybZSNv.exe&quot;
-| table _time host User Image ParentImage ProcessId ParentProcessId CommandLine SHA256
-| sort _time</code></pre></div>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> EventCode<span class="hljs-operator">=</span><span class="hljs-number">1</span>
+<span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span> 
+    <span class="hljs-keyword">OR</span> ParentImage<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span>
+<span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host User Image ParentImage ProcessId ParentProcessId CommandLine SHA256
+<span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
 <p><code>3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71</code></p>
-<p><a href="https://www.zscaler.com/blogs/cybersecurity-best-practices/threat-hunting-psexec-lateral-movement" target="_blank" rel="noopener noreferrer">https://www.zscaler.com/blogs/cybersecurity-best-practices/threat-hunting-psexec-lateral-movement</a></p>
 <h2 id="mitre-attck-mapping">MITRE ATT&amp;CK Mapping</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>

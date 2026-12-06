@@ -50,60 +50,52 @@ and named pipe activity associated with PsExec-based lateral movement.
 :::
 
 ## Hunting & Analysis
-Building on the [previous investigation](/investigations/hunting-suspicious-command-execution-artifacts/), this hunt investigates suspicious network activity, downloaded files, and their execution.
 
-The investigation is divided into 4 stages, covering network activity, file transfers, file creation, and execution.
+Building on the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/), this investigation shifts focus to potential lateral movement using PsExec.
+**PsExec** is commonly used for remote command execution on Windows systems.
+
+**Two implementations are relevant to this hunt:**
+- [**Sysinternals PsExec:**](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) Typically uses the fixed service name `PSEXESVC` and executable name `PSEXESVC.exe`.
+- [**Impacket PsExec:**](https://github.com/fortra/impacket/blob/master/examples/psexec.py) Uses the `RemComSvc` service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.
+
+The investigation is divided into three stages: hunting for service creation, identifying named pipe activity, and investigating remote process execution to uncover potential PsExec-based lateral movement.
 
 ---
 
-## 1. Key Differences
-
-### Sysinternals PsExec
-
-`PsExec.exe`
-
-A native Windows remote administration utility developed by Microsoft Sysinternals.
-
-- Deploys `PSEXESVC.exe` to the remote host.
-- Creates and starts a Windows service named `PSEXESVC`.
-- Uses SMB for file transfer and named pipes for remote command execution and communication.
-
-### Impacket PsExec
-
-`psexec.py`
-
-A Python-based implementation of PsExec included in the Impacket toolkit.
-
-- Uses SMB to access the remote administrative share (`ADMIN$`).
-- Uploads the `RemComSvc` service binary, typically using a randomly generated filename.
-- Creates and starts a service with a randomly generated name by default.
-- Uses named pipes to handle remote command execution and standard input/output.
-
-**DFIR Consideration:** Do not rely exclusively on fixed service or executable names when hunting for Impacket PsExec activity. Prioritize correlating service installation events, file creation in administrative shares, SMB connections, process execution, and named pipe activity.
 
 
 
 ### Stage 1: Hunting For Service Creation
+
+![Lab source: SOC 201 Course Labs – TCM Security](<assets/investigations/Hunting Lateral Movement Artifacts/1.png>)
 
 ```SPL
 index=aa15cbf9 EventCode=7045
 | table _time host ServiceName ImagePath ServiceType StartType AccountName
 | sort _time
 ```
+
+```SPL
+index="aa15cbf9" source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventID=13 
+TargetObject="HKLM\\System\\CurrentControlSet\\Services\\*\\ImagePath"
+| table _time, Computer, User, TargetObject, Details, Image, ProcessId
+| stats values(TargetObject) as TargetObject, values(Details) as Details by Computer, Image
+```
 ---
 
 ### Stage 2: Hunting for Named Pipe Activity
 ```SPL
-index=aa15cbf9 source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
-(EventCode=17 OR EventCode=18)
-| table _time host EventCode Image ProcessId PipeName
-| sort _time
+index="aa15cbf9" 
+source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" (EventID=17 OR EventID=18)
+EventType="*Pipe*"
+| table _time Computer User ,EventID, EventType, PipeName, Image, ProcessId
+| sort - _time
+
 ```
----
 
 ### Stage 3: Hunting for Remote Process Execution
 
-```
+```SPL
 index=aa15cbf9 source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | search Image="*\\THybZSNv.exe" 
     OR ParentImage="*\\THybZSNv.exe"
@@ -113,7 +105,6 @@ index=aa15cbf9 source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" Even
 `3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71`
 
 
-https://www.zscaler.com/blogs/cybersecurity-best-practices/threat-hunting-psexec-lateral-movement
 
 ## MITRE ATT&CK Mapping
 | Observed Activity | Tactic | Technique |
