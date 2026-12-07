@@ -154,7 +154,7 @@ THybZSNv.exe
 :::
 
 ## Findings
-| Type | Value | Notes |
+| Type | Indicator | Description |
 |---|---|---|
 | Host | `WKS-4F1D.avongate.local` | Affected workstation |
 | Cleared Logs | Security, System, Application | Three Windows event logs were targeted |

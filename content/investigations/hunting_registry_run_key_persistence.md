@@ -189,7 +189,7 @@ services.exe (PID 728)
 
 
 ## Findings
-| Type | Value | Notes |
+| Type | Indicator | Description |
 |---|---|---|
 | Host | `WKS-4F1D.avongate.local` | Affected workstation |
 | Registry Key | `HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run` | Machine-wide persistence location |

@@ -37,14 +37,14 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../investigations/index.html">← Investigations</a>
-  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-12-04">Dec 2026</time><span>5 min read</span></div>
+  <div class="kicker"><span class="cat">Threat Hunting</span><time datetime="2026-12-04">Dec 2026</time><span>9 min read</span></div>
   <h1>Hunting PsExec Lateral Movement Artifacts</h1>
   <p class="summary">A threat-hunting investigation using Splunk to identify suspicious PsExec-based lateral movement activity across Windows endpoints.</p>
   <a class="lab-source" href="https://tcm-sec.com/academy/security-operations-soc-201/" target="_blank" rel="noopener noreferrer"><span class="lab-source-label">Source:</span><span class="lab-source-value">SOC 201 Course Labs – TCM Security</span></a>
-  <div class="tags art-tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag">PsExec</span><span class="tag att">T1021</span><span class="tag att">T1543</span><span class="tag att">T1559</span><span class="tag att">S0029</span></div>
+  <div class="tags art-tags"><span class="tag">Splunk</span><span class="tag">SPL</span><span class="tag">Sysmon</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag">PsExec</span><span class="tag att">T1543.003</span><span class="tag att">T1559</span><span class="tag att">S0029</span></div>
 </div></section>
 <div class="layout"><div class="wrap">
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#findings">Findings</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#scenario" class="on">Scenario</a></li><li><a href="#key-findings">Key Findings</a></li><li><a href="#environment-tools">Environment &amp; Tools</a></li><li><a href="#hunting-overview">Hunting Overview</a></li><li><a href="#hunting-analysis">Hunting &amp; Analysis</a></li><li><a href="#mitre-attck-mapping">MITRE ATT&amp;CK Mapping</a></li><li><a href="#timeline-utc">Timeline (UTC)</a></li><li><a href="#findings">Findings</a></li><li><a href="#response-actions">Response actions</a></li><li><a href="#detection-improvement">Detection Improvement</a></li><li><a href="#conclusion">Conclusion</a></li></ol></aside>
   <div class="prose"><h2 id="scenario">Scenario</h2>
 <p>Following the suspicious activities identified during the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, 
 we suspect the attacker may be attempting to move laterally across the network using <strong>PsExec</strong> to execute commands remotely on additional Windows hosts.
@@ -52,7 +52,12 @@ The investigation focuses on identifying suspicious service creations, remote pr
 and named pipe activity associated with PsExec-based lateral movement.</p>
 <h2 id="key-findings">Key Findings</h2>
 <div class="callout"><span class="callout-label">Key Findings</span><ul>
-<li>abc</li>
+<li>Suspicious Windows service (<code>PtQC</code>) created to execute <code>THybZSNv.exe</code>.</li>
+<li>RemCom named pipe activity consistent with <code>Impacket PsExec</code>.</li>
+<li><code>whoami /all</code> and <code>ipconfig /all</code> executed for system discovery.</li>
+<li>Additional files (<code>dghelper.dll</code> and <code>mimi.exe</code>) downloaded and <code>mimi.exe</code> executed.</li>
+<li>Registry Run key modified to establish persistence.</li>
+<li>Security, System, and Application event logs cleared using <code>wevtutil</code>.</li>
 </ul>
 </div><h2 id="environment-tools">Environment &amp; Tools</h2>
 <ul>
@@ -90,6 +95,7 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/psexec" target="_blank" rel="noopener noreferrer"><strong>Sysinternals PsExec:</strong></a> Typically uses the fixed service name <code>PSEXESVC</code> and executable name <code>PSEXESVC.exe</code>.</li>
 <li><a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a> Uses the <code>RemComSvc</code> service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.</li>
+<li><a href="https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb" target="_blank" rel="noopener noreferrer"><strong>Metasploit PsExec Module:</strong></a> Uses randomly generated service and executable names and can remove them after execution.</li>
 </ul>
 <p>The investigation is divided into three stages: hunting for service creation, identifying named pipe activity, and investigating remote process execution to uncover potential PsExec-based lateral movement.</p>
 <hr>
@@ -139,18 +145,39 @@ To investigate this further, I moved on to Hunting for named pipe activity to lo
 <p>Now that we have identified the <code>PtQC</code> service and its associated executable, <code>THybZSNv.exe</code>, the next step is to investigate its execution and calculate its file hash. We can then search threat intelligence platforms to determine whether the executable is associated with any known malicious activity.</p>
 <hr>
 <h3 id="stage-3-tracing-service-execution-and-file-reputation">Stage 3: Tracing Service Execution and File Reputation</h3>
-<p>The objective of this stage is to trace the execution of THybZSNv.exe, identify any child processes, and collect its SHA256 hash for further investigation using threat intelligence platforms.</p>
-<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> EventCode<span class="hljs-operator">=</span><span class="hljs-number">1</span>
-<span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span> <span class="hljs-keyword">OR</span> ParentImage<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span>
+<p>After identifying this activity, I moved on to examine the execution of the service executable, <code>THybZSNv.exe</code>.</p>
+<p>I queried Sysmon Event ID 1 (Process Creation) to examine the <code>Process ID (PID)</code>, <code>Parent Process ID (PPID)</code>, and image paths. This helps trace the execution of the service executable and identify any child processes.</p>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 
+    source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span> 
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> 
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">search</span> Image<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span> <span class="hljs-keyword">OR</span> ParentImage<span class="hljs-operator">=</span><span class="hljs-string">&quot;*\\THybZSNv.exe&quot;</span>
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host User Image ParentImage ProcessId ParentProcessId CommandLine SHA256
     <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/4.png" alt=" Remote Process Execution" loading="lazy" width="1871" height="193"><figcaption>Figure 4:  Remote Process Execution</figcaption></figure>
+<p>The results showed that <code>services.exe</code> launched <code>THybZSNv.exe</code>, which subsequently spawned <code>cmd.exe</code>. This indicates that the service executable initiated command-line activity. 
+To understand what the attacker was attempting to execute, I will further investigate the child processes spawned by <code>cmd.exe</code> in the next stage.</p>
+<p>Additionally, Sysmon Event ID 1 provided the SHA256 hash of <code>THybZSNv.exe</code>:</p>
 <p><code>3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71</code></p>
-<p><figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/4.png" alt=" Remote Process Execution" loading="lazy" width="1871" height="193"><figcaption>Figure 4:  Remote Process Execution</figcaption></figure>
-<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/5.png" alt="Talos File Reputation" loading="lazy" width="1117" height="278"><figcaption>Figure 5: Talos File Reputation</figcaption></figure></p>
-<p><figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/6.png" alt="VirusTotal File Reputation" loading="lazy" width="1738" height="365"><figcaption>Figure 6: VirusTotal File Reputation</figcaption></figure>
-<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/7.png" alt="Code Insights From VirusTotal" loading="lazy" width="1705" height="253"><figcaption>Figure 7: Code Insights From VirusTotal</figcaption></figure></p>
+<p>I used this hash to check the file&#39;s reputation using <a href="https://talosintelligence.com/" target="_blank" rel="noopener noreferrer">Cisco Talos Intelligence</a> and <a href="https://www.virustotal.com/gui/file/3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71" target="_blank" rel="noopener noreferrer">VirusTotal</a>.</p>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/5.png" alt="Talos File Reputation" loading="lazy" width="1117" height="278"><figcaption>Figure 5: Talos File Reputation</figcaption></figure>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/6.png" alt="VirusTotal File Reputation" loading="lazy" width="1738" height="365"><figcaption>Figure 6: VirusTotal File Reputation</figcaption></figure>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/7.png" alt="Code Insights From VirusTotal" loading="lazy" width="1705" height="253"><figcaption>Figure 7: Code Insights From VirusTotal</figcaption></figure>
+<p>The findings strongly support the use of PsExec for remote execution. The next step is to investigate the child processes spawned by <code>cmd.exe</code> to identify the commands executed by the attacker and understand their activities on the compromised system.</p>
 <hr>
 <h3 id="stage-4-hunting-for-remote-command-execution">Stage 4: Hunting for Remote Command Execution</h3>
+<p>After identifying that the attacker invoked <code>cmd.exe</code> (PID <code>3916</code>), we need to examine all child processes spawned by this process to identify the commands executed by the attacker.</p>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 source<span class="hljs-operator">=</span><span class="hljs-string">&quot;XmlWinEventLog:Microsoft-Windows-Sysmon/Operational&quot;</span>   
+    EventID<span class="hljs-operator">=</span><span class="hljs-number">1</span> 
+    ParentProcessId<span class="hljs-operator">=</span><span class="hljs-number">3916</span>
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> _time host User ParentImage Image CommandLine 
+    <span class="hljs-operator">|</span> <span class="hljs-keyword">sort</span> _time</code></pre></div>
+<figure><img src="../../assets/investigations/Hunting Lateral Movement Artifacts/8.png" alt="Remote Command Execution" loading="lazy" width="1456" height="516"><figcaption>Figure 8: Remote Command Execution</figcaption></figure>
+<p>We observed several suspicious activities, including registry-based persistence, event log clearing, and suspicious C2-related communication. These findings are explored in the following investigations:</p>
+<ul>
+<li><a href="investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/">Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer</a></li>
+<li><a href="investigations/hunting-registry-run-key-persistence/">Hunting Registry Run Key Persistence</a></li>
+<li><a href="investigations/hunting-defense-evasion-artifacts/">Hunting Defense Evasion Artifacts</a></li>
+</ul>
 <h2 id="mitre-attck-mapping">MITRE ATT&amp;CK Mapping</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
@@ -160,22 +187,138 @@ To investigate this further, I moved on to Hunting for named pipe activity to lo
 <th>Technique</th>
 </tr>
 </thead>
-</table></div>
+<tbody><tr>
+<td>PsExec-related service creation and execution</td>
+<td>Persistence, Privilege Escalation</td>
+<td><a href="https://attack.mitre.org/techniques/T1543/003/" target="_blank" rel="noopener noreferrer">T1543.003 – Windows Service</a></td>
+</tr>
+<tr>
+<td>RemCom named pipes used for communication between the service and client</td>
+<td>Execution</td>
+<td><a href="https://attack.mitre.org/techniques/T1559/" target="_blank" rel="noopener noreferrer">T1559 – Inter-Process Communication</a></td>
+</tr>
+<tr>
+<td><code>whoami /all</code></td>
+<td>Discovery</td>
+<td><a href="https://attack.mitre.org/techniques/T1033/" target="_blank" rel="noopener noreferrer">T1033 – System Owner/User Discovery</a></td>
+</tr>
+<tr>
+<td><code>ipconfig /all</code></td>
+<td>Discovery</td>
+<td><a href="https://attack.mitre.org/techniques/T1016/" target="_blank" rel="noopener noreferrer">T1016 – System Network Configuration Discovery</a></td>
+</tr>
+<tr>
+<td>PowerShell download of <code>dghelper.dll</code></td>
+<td>Command and Control</td>
+<td><a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">T1105 – Ingress Tool Transfer</a></td>
+</tr>
+<tr>
+<td>Registry Run key modification</td>
+<td>Persistence</td>
+<td><a href="https://attack.mitre.org/techniques/T1547/001/" target="_blank" rel="noopener noreferrer">T1547.001 – Registry Run Keys / Startup Folder</a></td>
+</tr>
+<tr>
+<td>Clearing Windows event logs using <code>wevtutil</code></td>
+<td>Defense Evasion</td>
+<td><a href="https://attack.mitre.org/techniques/T1070/001/" target="_blank" rel="noopener noreferrer">T1070.001 – Clear Windows Event Logs</a></td>
+</tr>
+<tr>
+<td>Downloading <code>mimi.exe</code> using Certutil</td>
+<td>Command and Control</td>
+<td><a href="https://attack.mitre.org/techniques/T1105/" target="_blank" rel="noopener noreferrer">T1105 – Ingress Tool Transfer</a></td>
+</tr>
+</tbody></table></div>
 <h2 id="timeline-utc">Timeline (UTC)</h2>
-<p>:::timeline
-:::</p>
-<h2 id="response-actions">Response actions</h2>
-<h2 id="findings">Findings</h2>
+<ol class="timeline"><li><span class="when">2025-06-11 22:28:11</span><b>Service execution</b><span><code>THybZSNv.exe</code> is launched by <code>services.exe</code>.</span></li><li><span class="when">2025-06-11 22:28:12</span><b>Named pipe creation</b><span><code>THybZSNv.exe</code> creates the RemCom communication pipe.</span></li><li><span class="when">2025-06-11 22:28:14</span><b>Named pipe activity</b><span>RemCom stdin, stdout, and stderr pipes are created and connected.</span></li><li><span class="when">2025-06-11 22:28:37</span><b>User enumeration</b><span><code>whoami.exe</code> executes <code>whoami /all</code> to enumerate the current security context and privileges.</span></li><li><span class="when">2025-06-11 22:28:44</span><b>Network discovery</b><span><code>ipconfig.exe</code> executes <code>ipconfig /all</code> to collect network configuration information.</span></li><li><span class="when">2025-06-11 22:29:46</span><b>DLL download</b><span><code>powershell.exe</code> executes <code>Invoke-WebRequest</code> to download <code>dghelper.dll</code> from <code>10.0.2.6</code>.</span></li><li><span class="when">2025-06-11 22:30:38</span><b>Registry persistence</b><span><code>reg.exe</code> adds the <code>Updater</code> value under the Registry Run key.</span></li><li><span class="when">2025-06-11 22:30:48</span><b>Defense evasion</b><span><code>wevtutil.exe</code> clears the Security event log.</span></li><li><span class="when">2025-06-11 22:30:54</span><b>Defense evasion</b><span><code>wevtutil.exe</code> clears the System event log.</span></li><li><span class="when">2025-06-11 22:30:58</span><b>Defense evasion</b><span><code>wevtutil.exe</code> clears the Application event log.</span></li><li><span class="when">2025-06-11 22:31:19</span><b>Tool download</b><span><code>certutil.exe</code> downloads <code>mimi.exe</code> from <code>10.0.2.6</code>.</span></li><li><span class="when">2025-06-11 22:31:33</span><b>Process execution</b><span><code>mimi.exe</code> is executed.</span></li></ol><h2 id="findings">Findings</h2>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Value</th>
-<th>Notes</th>
+<th>Indicator</th>
+<th>Description</th>
 </tr>
 </thead>
-</table></div>
+<tbody><tr>
+<td>Host</td>
+<td><code>WKS-4F1D</code></td>
+<td>Affected workstation</td>
+</tr>
+<tr>
+<td>User</td>
+<td><code>NT AUTHORITY\SYSTEM</code></td>
+<td>Activity performed under the SYSTEM account</td>
+</tr>
+<tr>
+<td>Service</td>
+<td><code>PtQC</code></td>
+<td>Suspicious service created on the host</td>
+</tr>
+<tr>
+<td>Executable</td>
+<td><code>THybZSNv.exe</code></td>
+<td>Service executable associated with PsExec-related activity</td>
+</tr>
+<tr>
+<td>SHA256</td>
+<td><code>3c2fe308c0a563e06263bbacf793bbe9b2259d795fcc36b953793a7e499e7f71</code></td>
+<td>Hash of <code>THybZSNv.exe</code></td>
+</tr>
+<tr>
+<td>Named Pipes</td>
+<td><code>RemCom_*</code></td>
+<td>RemCom communication, stdin, stdout, and stderr pipes</td>
+</tr>
+<tr>
+<td>Internal IP</td>
+<td><code>10.0.2.6</code></td>
+<td>Source of the downloaded files</td>
+</tr>
+<tr>
+<td>Downloaded DLL</td>
+<td><code>dghelper.dll</code></td>
+<td>Downloaded using PowerShell</td>
+</tr>
+<tr>
+<td>Registry Key</td>
+<td><code>HKLM\Software\Microsoft\Windows\CurrentVersion\Run</code></td>
+<td><code>Updater</code> value configured to execute the DLL through <code>rundll32</code></td>
+</tr>
+<tr>
+<td>Downloaded Executable</td>
+<td><code>mimi.exe</code></td>
+<td>Downloaded using Certutil and subsequently executed</td>
+</tr>
+<tr>
+<td>Event Log Clearing</td>
+<td>Security, System, Application</td>
+<td>Logs cleared using <code>wevtutil</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="response-actions">Response actions</h2>
+<ul>
+<li>Isolate the infected host to prevent further malicious activity.</li>
+<li>Acquire a memory dump for forensic analysis.</li>
+<li>Preserve forensic evidence including event logs, registry hives, and suspicious files.</li>
+<li>Perform endpoint investigation to identify additional malicious activity.</li>
+<li>Stop the <code>PtQC</code> service.</li>
+<li>Remove malicious files and registry entries.</li>
+<li>Reset compromised credentials.</li>
+<li>Check other systems for similar activity and potential compromise.</li>
+</ul>
+<h2 id="detection-improvement">Detection Improvement</h2>
+<ul>
+<li>Monitor unusual Windows service creation, especially services with random names or executable paths.</li>
+<li>Create alerts for suspicious RemCom named pipe activity.</li>
+<li>Monitor Registry Run key modifications for unexpected entries.</li>
+<li>Alert when Windows event logs are cleared using <code>wevtutil</code>.</li>
+<li>Correlate service creation, process execution, and named pipe events to identify PsExec-related activity.</li>
+</ul>
 <h2 id="conclusion">Conclusion</h2>
+<ul>
+<li>This investigation identified suspicious <code>PsExec</code> activity on <code>WKS-4F1D</code>, including service creation, RemCom named pipes, and remote command execution.</li>
+<li>The attacker performed system and network discovery, downloaded additional files, created a Registry Run key for persistence, and cleared Windows event logs.</li>
+<li>These findings highlight the importance of monitoring service creation, process execution, named pipes, and registry activity to detect suspicious lateral movement.</li>
+</ul>
 </div>
 </div></div>
 </article>

@@ -333,7 +333,7 @@ services.exe (PID 728)
 | Downloading `mimi.exe` | Command and Control | T1105 – Ingress Tool Transfer |
 
 ## Findings
-| Type | Value | Notes |
+| Type | Indicator | Description |
 |---|---|---|
 | Host | `WKS-4F1D.avongate.local` | Compromised workstation |
 | IP | `10.0.2.7` | Compromised workstation |

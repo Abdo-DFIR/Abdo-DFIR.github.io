@@ -202,7 +202,7 @@ cmd.exe (PID 3916)
 - Check other endpoints for similar activity.
 
 ## Findings
-| Type | Value | Notes |
+| Type | Indicator | Description |
 |---|---|---|
 | Affected Host | `WKS-4F1D.avongate.local` | Windows endpoint |
 | Source IP | `10.0.2.6` | Internal IP address; identity and role unconfirmed |
