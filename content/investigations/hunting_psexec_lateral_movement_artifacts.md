@@ -63,7 +63,7 @@ Building on the [**previous investigation**](/investigations/hunting-suspicious-
 - [**Impacket PsExec:**](https://github.com/fortra/impacket/blob/master/examples/psexec.py) Uses the `RemComSvc` service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.
 - [**Metasploit PsExec Module:**](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb) Uses randomly generated service and executable names and can remove them after execution.
 
-The investigation has four stages: identifying suspicious service creation, analyzing named pipe activity, tracing service execution, and investigating remote command execution related to .
+The investigation has four stages: service creation, named pipe activity, service execution, and remote command execution.
 
 ---
 

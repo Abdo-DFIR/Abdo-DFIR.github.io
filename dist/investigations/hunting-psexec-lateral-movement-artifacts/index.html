@@ -97,7 +97,7 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <li><a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a> Uses the <code>RemComSvc</code> service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.</li>
 <li><a href="https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb" target="_blank" rel="noopener noreferrer"><strong>Metasploit PsExec Module:</strong></a> Uses randomly generated service and executable names and can remove them after execution.</li>
 </ul>
-<p>The investigation has four stages: identifying suspicious service creation, analyzing named pipe activity, tracing service execution, and investigating remote command execution related to .</p>
+<p>The investigation has four stages: service creation, named pipe activity, service execution, and remote command execution.</p>
 <hr>
 <h3 id="stage-1-hunting-for-service-creation">Stage 1: Hunting For Service Creation</h3>
 <p>I started the investigation by querying <strong>Windows System Event ID 7045</strong>, which records newly installed services. Service creation is one of the key behaviors associated with PsExec-based lateral movement, making it a useful starting point for identifying suspicious activity.</p>
