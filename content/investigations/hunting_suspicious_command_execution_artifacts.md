@@ -285,9 +285,12 @@ index="aa15cbf9"
 ```
 ![PStree Process Hierarchy for THybZSNv.exe](<assets/investigations/Hunting PowerShell Execution Artifacts/16.png>)
 
-This completes the first stage of the investigation: the process execution chain is established, the suspicious activities are identified, and the execution timeline is reconstructed.<br><br>
-In the next stages, we will investigate the identified activities across the Discovery, Defense Evasion, and Persistence tactics. Command and Control (C2) will be covered in a separate case study.
+This completes the first investigation, where the process execution chain was identified, suspicious activities were analyzed, and the timeline was reconstructed.
 
+**In the next investigations, we will examine the identified activities related to [Defense Evasion](https://abdo-dfir.github.io/investigations/hunting-defense-evasion-artifacts/),
+[Persistence](https://abdo-dfir.github.io/investigations/hunting-registry-run-key-persistence/),
+[Command and Control (C2)](https://abdo-dfir.github.io/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/),
+and [Lateral Movement](https://abdo-dfir.github.io/investigations/hunting-psexec-lateral-movement-artifacts/)**
 
 ## Reconstructed Process Execution Tree
 ```

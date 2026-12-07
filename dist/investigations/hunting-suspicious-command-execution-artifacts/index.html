@@ -235,8 +235,11 @@ Its MD5 is <em><code>6983f7001de10f4d19fc2d794c3eb534</code></em>, and the analy
     <span class="hljs-operator">|</span> <span class="hljs-keyword">table</span> tree
 </code></pre></div>
 <figure><img src="../../assets/investigations/Hunting PowerShell Execution Artifacts/16.png" alt="PStree Process Hierarchy for THybZSNv.exe" loading="lazy" width="1875" height="550"><figcaption>Figure 16: PStree Process Hierarchy for THybZSNv.exe</figcaption></figure>
-<p>This completes the first stage of the investigation: the process execution chain is established, the suspicious activities are identified, and the execution timeline is reconstructed.<br><br>
-In the next stages, we will investigate the identified activities across the Discovery, Defense Evasion, and Persistence tactics. Command and Control (C2) will be covered in a separate case study.</p>
+<p>This completes the first investigation, where the process execution chain was identified, suspicious activities were analyzed, and the timeline was reconstructed.</p>
+<p><strong>In the next investigations, we will examine the identified activities related to <a href="https://abdo-dfir.github.io/investigations/hunting-defense-evasion-artifacts/" target="_blank" rel="noopener noreferrer">Defense Evasion</a>,
+<a href="https://abdo-dfir.github.io/investigations/hunting-registry-run-key-persistence/" target="_blank" rel="noopener noreferrer">Persistence</a>,
+<a href="https://abdo-dfir.github.io/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/" target="_blank" rel="noopener noreferrer">Command and Control (C2)</a>,
+and <a href="https://abdo-dfir.github.io/investigations/hunting-psexec-lateral-movement-artifacts/" target="_blank" rel="noopener noreferrer">Lateral Movement</a></strong></p>
 <h2 id="reconstructed-process-execution-tree">Reconstructed Process Execution Tree</h2>
 <div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>services.exe (PID 728)
 └── THybZSNv.exe (PID 10228)
