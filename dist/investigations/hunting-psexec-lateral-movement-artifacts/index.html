@@ -90,15 +90,17 @@ and named pipe activity associated with PsExec-based lateral movement.</p>
 <li>Correlate authentication events and network connections to identify source and destination hosts.</li>
 </ul>
 </div><h2 id="hunting-analysis">Hunting &amp; Analysis</h2>
-<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, this investigation shifts focus to potential lateral movement using PsExec.<br><strong>PsExec</strong> is commonly used for remote command execution on Windows systems.</p>
-<p><strong>Two implementations are relevant to this hunt:</strong></p>
+<p>Building on the <a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer"><strong>previous investigation</strong></a>, this investigation shifts focus to potential lateral movement using PsExec.</p>
+<p>The investigation is divided into four stages: service creation, named pipe activity, service execution, and remote command execution.</p>
+<div class="callout"><span class="callout-label">Whis Is PsExec?</span><p><strong>PsExec</strong> is commonly used to execute commands remotely on Windows systems.</p>
+<p><strong>It has three main implementations</strong>:</p>
 <ul>
-<li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/psexec" target="_blank" rel="noopener noreferrer"><strong>Sysinternals PsExec:</strong></a> Typically uses the fixed service name <code>PSEXESVC</code> and executable name <code>PSEXESVC.exe</code>.</li>
-<li><a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a> Uses the <code>RemComSvc</code> service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.</li>
-<li><a href="https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb" target="_blank" rel="noopener noreferrer"><strong>Metasploit PsExec Module:</strong></a> Uses randomly generated service and executable names and can remove them after execution.</li>
+<li><a href="https://learn.microsoft.com/en-us/sysinternals/downloads/psexec" target="_blank" rel="noopener noreferrer"><strong>Sysinternals PsExec:</strong></a> Uses <code>PSEXESVC</code> and <code>PSEXESVC.exe</code> by default.</li>
+<li><a href="https://github.com/fortra/impacket/blob/master/examples/psexec.py" target="_blank" rel="noopener noreferrer"><strong>Impacket PsExec:</strong></a> Uses <code>RemComSvc</code> and random service and file names.</li>
+<li><a href="https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb" target="_blank" rel="noopener noreferrer"><strong>Metasploit PsExec Module:</strong></a> Uses random service and file names and can remove them after execution.</li>
 </ul>
-<p>The investigation has four stages: service creation, named pipe activity, service execution, and remote command execution.</p>
-<hr>
+<p>These differences are useful when hunting for suspicious service creation and PsExec-related activity.</p>
+</div><hr>
 <h3 id="stage-1-hunting-for-service-creation">Stage 1: Hunting For Service Creation</h3>
 <p>I started the investigation by querying <strong>Windows System Event ID 7045</strong>, which records newly installed services. Service creation is one of the key behaviors associated with PsExec-based lateral movement, making it a useful starting point for identifying suspicious activity.</p>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">SPL</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>index<span class="hljs-operator">=</span>aa15cbf9 

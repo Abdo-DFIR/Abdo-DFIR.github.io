@@ -56,14 +56,21 @@ and named pipe activity associated with PsExec-based lateral movement.
 
 ## Hunting & Analysis
 
-Building on the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/), this investigation shifts focus to potential lateral movement using PsExec.<br>**PsExec** is commonly used for remote command execution on Windows systems.
+Building on the [**previous investigation**](/investigations/hunting-suspicious-command-execution-artifacts/), this investigation shifts focus to potential lateral movement using PsExec.
 
-**Two implementations are relevant to this hunt:**
-- [**Sysinternals PsExec:**](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) Typically uses the fixed service name `PSEXESVC` and executable name `PSEXESVC.exe`.
-- [**Impacket PsExec:**](https://github.com/fortra/impacket/blob/master/examples/psexec.py) Uses the `RemComSvc` service binary, typically uploaded under a randomly generated filename, and creates a randomly named service by default.
-- [**Metasploit PsExec Module:**](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb) Uses randomly generated service and executable names and can remove them after execution.
+The investigation is divided into four stages: service creation, named pipe activity, service execution, and remote command execution.
 
-The investigation has four stages: service creation, named pipe activity, service execution, and remote command execution.
+:::callout Whis Is PsExec?
+**PsExec** is commonly used to execute commands remotely on Windows systems.
+
+**It has three main implementations**:
+- [**Sysinternals PsExec:**](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) Uses `PSEXESVC` and `PSEXESVC.exe` by default.
+- [**Impacket PsExec:**](https://github.com/fortra/impacket/blob/master/examples/psexec.py) Uses `RemComSvc` and random service and file names.
+- [**Metasploit PsExec Module:**](https://github.com/rapid7/metasploit-framework/blob/master/modules/exploits/windows/smb/psexec.rb) Uses random service and file names and can remove them after execution.
+
+These differences are useful when hunting for suspicious service creation and PsExec-related activity.
+:::
+
 
 ---
 
