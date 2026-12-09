@@ -141,7 +141,8 @@
     var query = '';
     function entriesInCategory() {
       return items.filter(function (el) {
-        return category === 'All' || (el.getAttribute('data-category') || '') === category;
+        var categories = (el.getAttribute('data-category') || '').split('|');
+        return category === 'All' || categories.indexOf(category) !== -1;
       });
     }
     function syncFilterLists() {
@@ -199,7 +200,8 @@
         var tools = (el.getAttribute('data-tools') || '').split(',');
         var okTag = !selectedTags.length || selectedTags.some(function (selected) { return tags.indexOf(selected) !== -1; });
         var okTool = !selectedTools.length || selectedTools.some(function (selected) { return tools.indexOf(selected) !== -1; });
-        var okCategory = category === 'All' || (el.getAttribute('data-category') || '') === category;
+        var categories = (el.getAttribute('data-category') || '').split('|');
+        var okCategory = category === 'All' || categories.indexOf(category) !== -1;
         var okQuery = !q || (el.getAttribute('data-text') || '').indexOf(q) !== -1;
         var show = okTag && okTool && okCategory && okQuery;
         el.hidden = !show;

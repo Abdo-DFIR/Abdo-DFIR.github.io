@@ -203,8 +203,11 @@ function loadCollection(dir, urlDir) {
     }
     const slug = data.slug || f.replace(/\.md$/, '');
     const words = body.split(/\s+/).filter(Boolean).length;
+    const categories = (Array.isArray(data.category) ? data.category : [data.category || 'General'])
+      .map((category) => String(category).trim())
+      .filter(Boolean);
     out.push({
-      title: data.title, date: data.date, category: data.category || 'General', summary: data.summary || '',
+      title: data.title, date: data.date, category: categories[0] || 'General', categories, summary: data.summary || '',
       tags: data.topics || data.tags || [], tools: data.tools || [], attack: data.attack || [], labSource: data.labSource || '', labSourceUrl,
       sample: !!data.sample, source: data.source || '', body, slug, url: `${urlDir}/${slug}/`, readMin: Math.max(1, Math.round(words / 200)),
     });
@@ -287,7 +290,9 @@ ${body}
 }
 
 const sampleBadge = (e) => (cfg.showSampleNotes && e.sample ? '<span class="sample-badge">Sample</span>' : '');
-const searchText = (e) => esc([e.title, e.summary, e.category, ...e.tags, ...e.tools, ...e.attack, ...(e.labSource ? [e.labSource] : [])].join(' ').toLowerCase());
+const categoryLabel = (e) => e.categories.join(' / ');
+const categoryData = (e) => e.categories.join('|');
+const searchText = (e) => esc([e.title, e.summary, ...e.categories, ...e.tags, ...e.tools, ...e.attack, ...(e.labSource ? [e.labSource] : [])].join(' ').toLowerCase());
 const labSourceLine = (e, clickable = true) => {
   if (!e.labSource) return '';
   const linked = clickable && e.labSourceUrl;
@@ -301,8 +306,8 @@ function caseCard(e, base, showTopics = false) {
   const badges = showTopics
     ? e.tags.map((tag) => `<span class="tag">${esc(tag)}</span>`).join('')
     : `${e.tools.map((tool) => `<span class="tag">${esc(tool)}</span>`).join('')}${ids.map((id) => `<span class="tag att">${esc(id)}</span>`).join('')}`;
-  return `<article class="case" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
-  <div class="meta"><span>${esc(e.category)}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
+  return `<article class="case" data-category="${esc(categoryData(e))}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
+  <div class="meta"><span>${esc(categoryLabel(e))}</span><span>${sampleBadge(e)}${fmtDate(e.date)}</span></div>
   <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
   ${labSourceLine(e, false)}
@@ -310,8 +315,8 @@ function caseCard(e, base, showTopics = false) {
 </article>`;
 }
 function noteCard(e, base) {
-  return `<article class="note-card" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
-  <div class="note-card-top"><span class="note-category">${esc(e.category)}</span><span class="note-date">${sampleBadge(e)}${fmtDate(e.date)}</span></div>
+  return `<article class="note-card" data-category="${esc(categoryData(e))}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
+  <div class="note-card-top"><span class="note-category">${esc(categoryLabel(e))}</span><span class="note-date">${sampleBadge(e)}${fmtDate(e.date)}</span></div>
   <h3><a href="${base}${e.url}">${esc(e.title)}</a></h3>
   <p>${esc(e.summary)}</p>
   <div class="note-card-bottom">
@@ -321,10 +326,10 @@ function noteCard(e, base) {
 </article>`;
 }
 function entryRow(e, base) {
-  return `<a class="row" href="${base}${e.url}" data-category="${esc(e.category)}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
+  return `<a class="row" href="${base}${e.url}" data-category="${esc(categoryData(e))}" data-tags="${esc(e.tags.join(','))}" data-tools="${esc(e.tools.map((t) => t.toLowerCase()).join(','))}" data-text="${searchText(e)}">
   <time datetime="${e.date}">${fmtDate(e.date)}</time>
   <span class="t"><strong>${esc(e.title)}</strong><span>${esc(e.summary)}</span></span>
-  <span class="cat">${esc(e.category)}</span>
+  <span class="cat">${esc(categoryLabel(e))}</span>
 </a>`;
 }
 function filterUI(entries, label, stacked = false) {
@@ -347,7 +352,9 @@ function topicFilterUI(entries, collectionName = 'notes') {
 }
 function categoryCounts(entries) {
   const counts = new Map();
-  entries.forEach((e) => counts.set(e.category, (counts.get(e.category) || 0) + 1));
+  entries.forEach((e) => {
+    e.categories.forEach((category) => counts.set(category, (counts.get(category) || 0) + 1));
+  });
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 function noteSearchUI(entries, collectionName = 'notes') {
@@ -515,7 +522,7 @@ function articlePage(e, { dir, active, indexLabel, all }) {
   const tools = e.tools.map((t) => `<span class="tag">${esc(t)}</span>`).join('') + e.attack.map((a) => `<span class="tag att">${esc(a)}</span>`).join('');
   const headerTags = topics || tools ? `<div class="tags art-tags">${topics}${tools}</div>` : '';
   const more = all.filter((x) => x !== e).slice(0, 3);
-  const kicker = [`<span class="cat">${esc(e.category)}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source && !e.labSource ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
+  const kicker = [`<span class="cat">${esc(categoryLabel(e))}</span>`, `<time datetime="${e.date}">${fmtDate(e.date)}</time>`, `<span>${e.readMin} min read</span>`, e.source && !e.labSource ? `<span>${esc(e.source)}</span>` : '', sampleBadge(e)].filter(Boolean).join('');
   const body = `<article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="${base}${dir}/index.html">← ${esc(indexLabel)}</a>

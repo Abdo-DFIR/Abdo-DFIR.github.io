@@ -58,6 +58,8 @@ Text here.
 
 Fields: `title` and `date` (YYYY-MM-DD) are required. `category` groups an entry (for example, `Windows forensics`, `Malware analysis`, or `Cheat sheet`). For investigations use `topics`; for Notes use `tags`. These become the topic filter buttons. `tools` and `attack` show as badges. Add `sample: true` to mark a placeholder, `draft: true` to hide a file.
 
+An entry can belong to multiple categories with a front-matter list, for example `category: [Malware Analysis, Windows Forensics]`. It will appear when either category is selected.
+
 Every `##` heading becomes an entry in the table of contents.
 
 ### Extra blocks
