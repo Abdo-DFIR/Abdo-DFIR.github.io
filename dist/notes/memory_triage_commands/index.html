@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Memory triage command sheet | Abdelrhman Mohamed</title>
-<meta name="description" content="A concise command reference for initial Windows memory acquisition and triage.">
-<meta property="og:title" content="Memory triage command sheet | Abdelrhman Mohamed">
-<meta property="og:description" content="A concise command reference for initial Windows memory acquisition and triage.">
+<title>Windows Boot-to-User Process Tree | Abdelrhman Mohamed</title>
+<meta name="description" content="Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.">
+<meta property="og:title" content="Windows Boot-to-User Process Tree | Abdelrhman Mohamed">
+<meta property="og:description" content="Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://abdo-dfir.github.io/notes/memory_triage_commands/">
 <meta property="og:type" content="article">
@@ -37,42 +37,68 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../notes/index.html">← Notes</a>
-  <div class="kicker"><span class="cat">Disk Analysis</span><time datetime="2026-10-15">Oct 2026</time><span>1 min read</span><span>Research note</span><span class="sample-badge">Sample</span></div>
-  <h1>Memory triage command sheet</h1>
-  <p class="summary">A concise command reference for initial Windows memory acquisition and triage.</p>
+  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-05">Dec 2026</time><span>1 min read</span><span>Research note</span></div>
+  <h1>Windows Boot-to-User Process Tree</h1>
+  <p class="summary">Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.</p>
   
-  <div class="tags art-tags"><span class="tag att">Memory</span><span class="tag att">Volatility 3</span><span class="tag att">Cheat Sheet</span><span class="tag">Volatility 3</span></div>
+  <div class="tags art-tags"><span class="tag att">Cheat Sheet</span><span class="tag">Event Viewer</span><span class="tag">Process Explorer</span></div>
 </div></section>
-<div class="layout"><div class="wrap">
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#overview" class="on">Overview</a></li><li><a href="#volatility-3-examples">Volatility 3 examples</a></li><li><a href="#triage-notes">Triage notes</a></li></ol></aside>
-  <div class="prose"><h2 id="overview">Overview</h2>
-<p>This sheet provides common starting points for triaging a Windows memory image.</p>
-<h2 id="volatility-3-examples">Volatility 3 examples</h2>
-<div class="code code-highlighted"><div class="cap"><span class="code-language">bash</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>vol.py -f memory.raw windows.pslist
-vol.py -f memory.raw windows.pstree
-vol.py -f memory.raw windows.netscan
-vol.py -f memory.raw windows.malfind
-vol.py -f memory.raw windows.cmdline</code></pre></div>
-<h2 id="triage-notes">Triage notes</h2>
-<ul>
-<li>Confirm the image profile and Volatility plugin availability.</li>
-<li>Record process parents and network endpoints together.</li>
-<li>Export suspicious memory regions for deeper analysis.</li>
-<li>Preserve original hashes and collection metadata.</li>
-</ul>
+<div class="layout no-toc"><div class="wrap">
+  
+  <div class="prose"><h1>Core Windows Process Tree</h1>
+<br><figure><img src="../../assets/notes/windows_process_tree.svg" alt="Windows Boot-to-User Process Tree" loading="lazy"><figcaption>Figure 1: Windows Boot-to-User Process Tree</figcaption></figure>
+<hr>
+<div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>System (PID 4)
+├── Registry
+├── Memory Compression
+└── smss.exe (Session Manager Subsystem - master)
+    │
+    ├──&gt; Session 0 (System Session) - child smss.exe, exits
+    │    ├── csrss.exe (Client/Server Runtime Subsystem)
+    │    └── wininit.exe (Windows Initialization Process)
+    │        ├── services.exe (Service Control Manager)
+    │        │   ├── svchost.exe (Host Process for Windows Services - many instances)
+    │        │   │   ├── WmiPrvSE.exe (WMI)
+    │        │   │   ├── audiodg.exe (Audio engine)
+    │        │   │   ├── RuntimeBroker.exe (UWP app permissions)
+    │        │   │   ├── taskhostw.exe (Host for scheduled/COM tasks)
+    │        │   │   ├── sihost.exe (Shell Infrastructure Host)
+    │        │   │   ├── ShellExperienceHost.exe (Modern UI / Start Menu)
+    │        │   │   ├── SearchHost.exe (SearchApp.exe on older Windows 10)
+    │        │   │   ├── TextInputHost.exe (Language / IME / input)
+    │        │   │   ├── smartscreen.exe (Windows SmartScreen)
+    │        │   │   └── dllhost.exe (COM surrogate)
+    │        │   ├── spoolsv.exe (Print Spooler)
+    │        │   ├── MsMpEng.exe (Windows Defender / Security)
+    │        │   └── SearchIndexer.exe (Windows Search indexer)
+    │        ├── lsass.exe (Local Security Authority Subsystem Service)
+    │        ├── lsaiso.exe (Credential Guard - only if VBS enabled)
+    │        └── fontdrvhost.exe (Font driver host)
+    │
+    └──&gt; Session 1 (First User Session - Interactive Logon) - child smss.exe, exits
+         ├── csrss.exe (Client/Server Runtime for user session)
+         └── winlogon.exe (Windows Logon Manager)
+             ├── LogonUI.exe (Logon Screen UI - exits after logon)
+             ├── dwm.exe (Desktop Window Manager - GUI rendering)
+             ├── fontdrvhost.exe (Font driver host)
+             └── userinit.exe (User Shell Initialization - exits)
+                 └── explorer.exe (Desktop, taskbar, start menu - no visible parent)
+                     ├── OneDrive.exe (Cloud sync client, if enabled)
+                     ├── ctfmon.exe (Language / IME services)
+                     ├── SecurityHealthSystray.exe (Security tray icon)
+                     └── User apps
+                         ├── cmd.exe / powershell.exe
+                         │   └── conhost.exe (Console Host)
+                         └── notepad.exe, etc.</code></pre></div>
 </div>
 </div></div>
 </article>
 <section class="more"><div class="wrap">
   <div class="head"><h2 class="sec-title">More notes</h2><a class="more-link" href="../../notes/index.html">See all →</a></div>
-  <div class="list"><a class="row" href="../../notes/windows_logon_artifact_reference/" data-category="Windows Forensics" data-tags="Event Logs,Cheat Sheet" data-tools="event viewer,chainsaw" data-text="windows logon artifact reference a quick reference for correlating windows logon events across security telemetry. windows forensics event logs cheat sheet event viewer chainsaw">
-  <time datetime="2026-10-25">Oct 2026</time>
-  <span class="t"><strong>Windows logon artifact reference</strong><span>A quick reference for correlating Windows logon events across security telemetry.</span></span>
+  <div class="list"><a class="row" href="../../notes/windows_process_reference/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows process reference quick reference to common windows processes, their roles, and functions. windows forensics cheat sheet event viewer process explorer">
+  <time datetime="2026-12-09">Dec 2026</time>
+  <span class="t"><strong>Windows Process Reference</strong><span>Quick reference to common Windows processes, their roles, and functions.</span></span>
   <span class="cat">Windows Forensics</span>
-</a><a class="row" href="../../notes/malware_execution_artifacts/" data-category="Malware Analysis" data-tags="Execution,Malware" data-tools="kape,timeline explorer" data-text="malware execution artifact checklist a checklist for locating evidence of malware execution on windows endpoints. malware analysis execution malware kape timeline explorer">
-  <time datetime="2026-10-20">Oct 2026</time>
-  <span class="t"><strong>Malware execution artifact checklist</strong><span>A checklist for locating evidence of malware execution on Windows endpoints.</span></span>
-  <span class="cat">Malware Analysis</span>
 </a></div>
 </div></section>
 </main>

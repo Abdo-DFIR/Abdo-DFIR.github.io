@@ -50,6 +50,18 @@
     </div>
     <div class="activity-screen">
       <ol class="activity-list"><li class="activity-item">
+    <a href="notes/windows_process_reference/">
+      <span class="activity-meta"><span class="activity-type">NOTE</span><time datetime="2026-12-09">Dec 9, 2026</time></span>
+      <strong>Windows Process Reference</strong>
+      <span class="activity-summary">Quick reference to common Windows processes, their roles, and functions.</span>
+    </a>
+  </li><li class="activity-item">
+    <a href="notes/memory_triage_commands/">
+      <span class="activity-meta"><span class="activity-type">NOTE</span><time datetime="2026-12-05">Dec 5, 2026</time></span>
+      <strong>Windows Boot-to-User Process Tree</strong>
+      <span class="activity-summary">Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.</span>
+    </a>
+  </li><li class="activity-item">
     <a href="investigations/hunting-psexec-lateral-movement-artifacts/">
       <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-12-04">Dec 4, 2026</time></span>
       <strong>Hunting PsExec Lateral Movement Artifacts</strong>
@@ -60,18 +72,6 @@
       <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-11-25">Nov 25, 2026</time></span>
       <strong>Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer</strong>
       <span class="activity-summary">A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</span>
-    </a>
-  </li><li class="activity-item">
-    <a href="investigations/hunting-registry-run-key-persistence/">
-      <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-11-17">Nov 17, 2026</time></span>
-      <strong>Hunting Registry Run Key Persistence</strong>
-      <span class="activity-summary">A threat-hunting investigation using Splunk to identify suspicious Registry Run key modifications and potential persistence activity.</span>
-    </a>
-  </li><li class="activity-item">
-    <a href="investigations/hunting-defense-evasion-artifacts/">
-      <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-11-14">Nov 14, 2026</time></span>
-      <strong>Hunting Defense Evasion Artifacts</strong>
-      <span class="activity-summary">A threat-hunting investigation using Splunk to identify suspicious defense evasion techniques on Windwos endpoint.</span>
     </a>
   </li></ol>
     </div>
@@ -104,25 +104,19 @@
 <section class="home-notes"><div class="wrap">
   <div class="head"><h2 class="sec-title">Notes</h2><a class="more-link" href="notes/index.html">All notes →</a></div>
   <p class="lede">Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.</p>
-  <p></p>
-  <div class="cases"><article class="case" data-category="Windows Forensics" data-tags="Event Logs,Cheat Sheet" data-tools="event viewer,chainsaw" data-text="windows logon artifact reference a quick reference for correlating windows logon events across security telemetry. windows forensics event logs cheat sheet event viewer chainsaw">
-  <div class="meta"><span>Windows Forensics</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
-  <h3><a href="notes/windows_logon_artifact_reference/">Windows logon artifact reference</a></h3>
-  <p>A quick reference for correlating Windows logon events across security telemetry.</p>
   
-  <div class="tags"><span class="tag">Event Logs</span><span class="tag">Cheat Sheet</span></div>
-</article><article class="case" data-category="Malware Analysis" data-tags="Execution,Malware" data-tools="kape,timeline explorer" data-text="malware execution artifact checklist a checklist for locating evidence of malware execution on windows endpoints. malware analysis execution malware kape timeline explorer">
-  <div class="meta"><span>Malware Analysis</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
-  <h3><a href="notes/malware_execution_artifacts/">Malware execution artifact checklist</a></h3>
-  <p>A checklist for locating evidence of malware execution on Windows endpoints.</p>
+  <div class="cases"><article class="case" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows process reference quick reference to common windows processes, their roles, and functions. windows forensics cheat sheet event viewer process explorer">
+  <div class="meta"><span>Windows Forensics</span><span>Dec 2026</span></div>
+  <h3><a href="notes/windows_process_reference/">Windows Process Reference</a></h3>
+  <p>Quick reference to common Windows processes, their roles, and functions.</p>
   
-  <div class="tags"><span class="tag">Execution</span><span class="tag">Malware</span></div>
-</article><article class="case" data-category="Disk Analysis" data-tags="Memory,Volatility 3,Cheat Sheet" data-tools="volatility 3" data-text="memory triage command sheet a concise command reference for initial windows memory acquisition and triage. disk analysis memory volatility 3 cheat sheet volatility 3">
-  <div class="meta"><span>Disk Analysis</span><span><span class="sample-badge">Sample</span>Oct 2026</span></div>
-  <h3><a href="notes/memory_triage_commands/">Memory triage command sheet</a></h3>
-  <p>A concise command reference for initial Windows memory acquisition and triage.</p>
+  <div class="tags"><span class="tag">Cheat Sheet</span></div>
+</article><article class="case" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows boot-to-user process tree reference of the windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes. windows forensics cheat sheet event viewer process explorer">
+  <div class="meta"><span>Windows Forensics</span><span>Dec 2026</span></div>
+  <h3><a href="notes/memory_triage_commands/">Windows Boot-to-User Process Tree</a></h3>
+  <p>Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.</p>
   
-  <div class="tags"><span class="tag">Memory</span><span class="tag">Volatility 3</span><span class="tag">Cheat Sheet</span></div>
+  <div class="tags"><span class="tag">Cheat Sheet</span></div>
 </article></div>
 </div></section>
  

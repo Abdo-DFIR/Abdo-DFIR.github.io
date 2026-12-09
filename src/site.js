@@ -335,14 +335,21 @@
     var imageViewer = d.createElement('dialog');
     imageViewer.className = 'image-viewer';
     imageViewer.setAttribute('aria-label', 'Image viewer');
+    var viewerHeader = d.createElement('div');
+    viewerHeader.className = 'image-viewer-header';
+    var viewerCaption = d.createElement('p');
+    viewerCaption.className = 'image-viewer-caption';
     var viewerClose = d.createElement('button');
     viewerClose.type = 'button';
     viewerClose.className = 'image-viewer-close';
+    viewerClose.setAttribute('aria-label', 'Close image viewer');
     viewerClose.textContent = 'Close';
     var viewerImage = d.createElement('img');
     var viewerScrollX = 0;
     var viewerScrollY = 0;
-    imageViewer.appendChild(viewerClose);
+    viewerHeader.appendChild(viewerCaption);
+    viewerHeader.appendChild(viewerClose);
+    imageViewer.appendChild(viewerHeader);
     imageViewer.appendChild(viewerImage);
     d.body.appendChild(imageViewer);
 
@@ -351,6 +358,8 @@
       viewerScrollY = window.scrollY;
       viewerImage.src = img.currentSrc || img.src;
       viewerImage.alt = img.alt;
+      var caption = $('figcaption', img.closest('figure'));
+      viewerCaption.textContent = caption ? caption.textContent : img.alt;
       imageViewer.showModal();
       window.requestAnimationFrame(function () {
         window.scrollTo({ left: viewerScrollX, top: viewerScrollY, behavior: 'instant' });

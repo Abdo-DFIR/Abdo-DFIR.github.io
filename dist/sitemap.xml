@@ -8,9 +8,8 @@
   <url><loc>https://abdo-dfir.github.io/investigations/hunting-registry-run-key-persistence/</loc><lastmod>2026-11-17</lastmod></url>
   <url><loc>https://abdo-dfir.github.io/investigations/hunting-defense-evasion-artifacts/</loc><lastmod>2026-11-14</lastmod></url>
   <url><loc>https://abdo-dfir.github.io/investigations/hunting-suspicious-command-execution-artifacts/</loc><lastmod>2026-11-09</lastmod></url>
-  <url><loc>https://abdo-dfir.github.io/notes/windows_logon_artifact_reference/</loc><lastmod>2026-10-25</lastmod></url>
-  <url><loc>https://abdo-dfir.github.io/notes/malware_execution_artifacts/</loc><lastmod>2026-10-20</lastmod></url>
-  <url><loc>https://abdo-dfir.github.io/notes/memory_triage_commands/</loc><lastmod>2026-10-15</lastmod></url>
+  <url><loc>https://abdo-dfir.github.io/notes/windows_process_reference/</loc><lastmod>2026-12-09</lastmod></url>
+  <url><loc>https://abdo-dfir.github.io/notes/memory_triage_commands/</loc><lastmod>2026-12-05</lastmod></url>
   <url><loc>https://abdo-dfir.github.io/about.html</loc></url>
   <url><loc>https://abdo-dfir.github.io/contact.html</loc></url>
 </urlset>
