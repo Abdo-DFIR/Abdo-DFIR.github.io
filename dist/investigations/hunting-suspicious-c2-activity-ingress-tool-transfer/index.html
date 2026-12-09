@@ -157,8 +157,8 @@ This is consistent with <em>WOW64 filesystem redirection</em>, where 32-bit proc
 <p>Additionally, the attacker created a registry Run key named <code>Updater</code>, configured to execute <code>dghelper.dll</code> through <code>rundll32.exe</code> using the <code>MainFunc</code> export.</p>
 <p>We further analyzed the suspicious command execution and registry persistence activity in the following investigations:</p>
 <ul>
-<li><a href="https://abdo-dfir.github.io/investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer">Hunting Suspicious Command Execution Artifacts</a></li>
-<li><a href="https://abdo-dfir.github.io/investigations/hunting_registry_run_key_persistence/" target="_blank" rel="noopener noreferrer">Hunting Registry Run Key Persistence</a></li>
+<li><a href="../../investigations/hunting-suspicious-command-execution-artifacts/" target="_blank" rel="noopener noreferrer">Hunting Suspicious Command Execution Artifacts</a></li>
+<li><a href="../../investigations/hunting-registry-run-key-persistence/" target="_blank" rel="noopener noreferrer">Hunting Registry Run Key Persistence</a></li>
 </ul>
 <h2 id="reconstructed-process-execution-tree">Reconstructed Process Execution Tree</h2>
 <div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>cmd.exe (PID 3916)

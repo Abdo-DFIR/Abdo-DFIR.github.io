@@ -138,7 +138,59 @@
     var selectedTools = toolsFromUrl();
     var category = categoryFromUrl();
     var query = '';
+    function entriesInCategory() {
+      return items.filter(function (el) {
+        return category === 'All' || (el.getAttribute('data-category') || '') === category;
+      });
+    }
+    function syncFilterLists() {
+      var scopedItems = entriesInCategory();
+
+      chips.forEach(function (c) {
+        var value = c.getAttribute('data-tag');
+        var count = 0;
+        if (value === 'All') {
+          count = scopedItems.length;
+        } else {
+          scopedItems.forEach(function (el) {
+            var tags = (el.getAttribute('data-tags') || '').split(',');
+            if (tags.indexOf(value) !== -1) count++;
+          });
+        }
+        c.hidden = value !== 'All' && count === 0;
+        var countElement = $('.n', c);
+        if (countElement) countElement.textContent = count;
+      });
+      selectedTags = selectedTags.filter(function (value) {
+        return chips.some(function (c) {
+          return c.getAttribute('data-tag') === value && !c.hidden;
+        });
+      });
+
+      toolChips.forEach(function (c) {
+        var value = c.getAttribute('data-tool');
+        var count = 0;
+        if (value === 'All') {
+          count = scopedItems.length;
+        } else {
+          scopedItems.forEach(function (el) {
+            var tools = (el.getAttribute('data-tools') || '').split(',');
+            if (tools.indexOf(value) !== -1) count++;
+          });
+        }
+        c.hidden = value !== 'All' && count === 0;
+        var countElement = $('.n', c);
+        if (countElement) countElement.textContent = count;
+      });
+      selectedTools = selectedTools.filter(function (value) {
+        return toolChips.some(function (c) {
+          return c.getAttribute('data-tool') === value && !c.hidden;
+        });
+      });
+    }
     var apply = function () {
+      syncFilterLists();
+      updateUrl();
       var shown = 0;
       var q = query.toLowerCase().trim();
       items.forEach(function (el) {

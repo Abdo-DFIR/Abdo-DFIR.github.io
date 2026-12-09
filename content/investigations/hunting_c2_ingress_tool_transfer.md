@@ -158,8 +158,8 @@ The results confirmed that `mimi.exe` was executed on the compromised endpoint a
 Additionally, the attacker created a registry Run key named `Updater`, configured to execute `dghelper.dll` through `rundll32.exe` using the `MainFunc` export.
 
 We further analyzed the suspicious command execution and registry persistence activity in the following investigations:
-- [Hunting Suspicious Command Execution Artifacts](https://abdo-dfir.github.io/investigations/hunting-suspicious-command-execution-artifacts/)
-- [Hunting Registry Run Key Persistence](https://abdo-dfir.github.io/investigations/hunting_registry_run_key_persistence/)
+- [Hunting Suspicious Command Execution Artifacts](/investigations/hunting-suspicious-command-execution-artifacts/)
+- [Hunting Registry Run Key Persistence](/investigations/hunting-registry-run-key-persistence/)
 
 
 

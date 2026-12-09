@@ -187,7 +187,6 @@ services.exe (PID 728)
 2025-06-11 22:30:38 | `reg.exe` creates the `Updater` value under the Registry Run key, configuring `rundll32` to load the DLL.
 :::
 
-
 ## Findings
 | Type | Indicator | Description |
 |---|---|---|

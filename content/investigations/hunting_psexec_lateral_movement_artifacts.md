@@ -188,9 +188,9 @@ index=aa15cbf9 source="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
 ![Remote Command Execution](<assets/investigations/Hunting Lateral Movement Artifacts/8.png>)
 
 We observed several suspicious activities, including registry-based persistence, event log clearing, and suspicious C2-related communication. These findings are explored in the following investigations:
-- [Hunting Suspicious C2 Activity & Ingress Tool Transfer](investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/)
-- [Hunting Registry Run Key Persistence](investigations/hunting-registry-run-key-persistence/)
-- [Hunting Defense Evasion Artifacts](investigations/hunting-defense-evasion-artifacts/)
+- [Hunting Suspicious C2 Activity & Ingress Tool Transfer](/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/)
+- [Hunting Registry Run Key Persistence](/investigations/hunting-registry-run-key-persistence/)
+- [Hunting Defense Evasion Artifacts](/investigations/hunting-defense-evasion-artifacts/)
 
 
 ## MITRE ATT&CK Mapping

@@ -287,10 +287,10 @@ index="aa15cbf9"
 
 This completes the first investigation, where the process execution chain was identified, suspicious activities were analyzed, and the timeline was reconstructed.
 
-**In the next investigations, we will examine the identified activities related to [Defense Evasion](https://abdo-dfir.github.io/investigations/hunting-defense-evasion-artifacts/),
-[Persistence](https://abdo-dfir.github.io/investigations/hunting-registry-run-key-persistence/),
-[Command and Control (C2)](https://abdo-dfir.github.io/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/),
-and [Lateral Movement](https://abdo-dfir.github.io/investigations/hunting-psexec-lateral-movement-artifacts/)**
+**In the next investigations, we will examine the identified activities related to [Defense Evasion](/investigations/hunting-defense-evasion-artifacts/),
+[Persistence](/investigations/hunting-registry-run-key-persistence/),
+[Command and Control (C2)](/investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/),
+and [Lateral Movement](/investigations/hunting-psexec-lateral-movement-artifacts/)**
 
 ## Reconstructed Process Execution Tree
 ```
