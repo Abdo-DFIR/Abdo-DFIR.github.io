@@ -370,6 +370,17 @@
       img.tabIndex = 0;
       img.setAttribute('role', 'button');
       img.setAttribute('aria-label', img.alt ? 'View image: ' + img.alt : 'View image enlarged');
+      if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        img.addEventListener('mousemove', function (event) {
+          var rect = img.getBoundingClientRect();
+          var x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+          var y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+          img.style.transformOrigin = x + '% ' + y + '%';
+        });
+        img.addEventListener('mouseleave', function () {
+          img.style.transformOrigin = 'center';
+        });
+      }
       img.addEventListener('click', function () { openImage(img); });
       img.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' || event.key === ' ') {
