@@ -335,6 +335,7 @@ function filterUI(entries, label, stacked = false) {
   <label class="sr-only" for="q">Search ${esc(label)}</label>
   <input class="search" id="q" type="search" placeholder="Search ${esc(label)}" data-search autocomplete="off">
   <div class="filter" data-filter role="group" aria-label="Filter by tag">${chips.map(([t, n]) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="${t === 'All'}">${esc(t)}<span class="n">${n}</span></button>`).join('')}</div>
+  <button type="button" class="btn sm reset-filter" data-reset-filter disabled>Reset filters</button>
 </div>
 <p class="count" data-count aria-live="polite"></p>`;
 }
@@ -484,9 +485,9 @@ function indexPage({ dir, active, title, lede, entries, label, render }) {
     ? `${isNote || isInvestigation ? '' : sampleNote(entries)}
   <h2 class="sr-only">All ${esc(label)}</h2>
   ${isNote
-    ? `<div class="notes-browser">${noteSearchUI(entries)}${categoryUI(entries)}<div class="notes-results-layout">${topicFilterUI(entries)}<section class="notes-results"><div class="notes-results-heading"><h2>Notes</h2><p class="count" data-count aria-live="polite"></p></div><div class="note-grid" data-items>${entries.map((e) => noteCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
+    ? `<div class="notes-browser">${noteSearchUI(entries)}${categoryUI(entries)}<div class="notes-results-layout">${topicFilterUI(entries)}<section class="notes-results"><div class="notes-results-heading"><h2>Notes</h2><div class="results-actions"><p class="count" data-count aria-live="polite"></p><button type="button" class="btn sm reset-filter" data-reset-filter disabled>Reset filters</button></div></div><div class="note-grid" data-items>${entries.map((e) => noteCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
     : isInvestigation
-      ? `<div class="notes-browser">${noteSearchUI(entries, 'investigations')}${categoryUI(entries, 'investigations')}<div class="notes-results-layout"><div class="investigation-filters">${topicFilterUI(entries, 'investigations')}${toolFilterUI(entries)}</div><section class="notes-results"><div class="notes-results-heading"><h2>Investigations</h2><p class="count" data-count aria-live="polite"></p></div><div class="cases" data-items>${entries.map((e) => caseCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
+      ? `<div class="notes-browser">${noteSearchUI(entries, 'investigations')}${categoryUI(entries, 'investigations')}<div class="notes-results-layout"><div class="investigation-filters">${topicFilterUI(entries, 'investigations')}${toolFilterUI(entries)}</div><section class="notes-results"><div class="notes-results-heading"><h2>Investigations</h2><div class="results-actions"><p class="count" data-count aria-live="polite"></p><button type="button" class="btn sm reset-filter" data-reset-filter disabled>Reset filters</button></div></div><div class="cases" data-items>${entries.map((e) => caseCard(e, base)).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or adjust your filters.</p></section></div></div>`
       : `${filterUI(entries, label)}<div class="${render === 'card' ? 'cases' : 'list'}" data-items>${entries.map((e) => (render === 'card' ? caseCard(e, base) : entryRow(e, base))).join('')}</div><p class="empty" data-empty hidden>Nothing matches. Clear the search or pick another tag.</p>`}`
     : `<p class="empty">Nothing published here yet.</p>`;
   const hero = isNote

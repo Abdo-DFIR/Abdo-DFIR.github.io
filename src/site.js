@@ -104,6 +104,7 @@
     var search = $('[data-search]');
     var empty = $('[data-empty]');
     var count = $('[data-count]');
+    var resetFilters = $$('[data-reset-filter]');
     function tagsFromUrl() {
       var requested = new URLSearchParams(location.search).getAll('tag');
       var valid = requested.filter(function (value, index) {
@@ -220,6 +221,8 @@
         c.setAttribute('aria-pressed', pressed ? 'true' : 'false');
       });
       if (categorySelect) categorySelect.value = category;
+      var hasFilters = !!query.trim() || selectedTags.length > 0 || selectedTools.length > 0 || category !== 'All';
+      resetFilters.forEach(function (button) { button.disabled = !hasFilters; });
     };
     chips.forEach(function (c) {
       c.addEventListener('click', function () {
@@ -274,6 +277,16 @@
     if (search) {
       search.addEventListener('input', function () { query = search.value; apply(); });
     }
+    resetFilters.forEach(function (button) {
+      button.addEventListener('click', function () {
+        selectedTags = [];
+        selectedTools = [];
+        category = 'All';
+        query = '';
+        if (search) search.value = '';
+        apply();
+      });
+    });
     apply();
   }
 
