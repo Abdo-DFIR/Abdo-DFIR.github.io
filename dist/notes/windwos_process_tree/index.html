@@ -9,10 +9,10 @@
 <meta property="og:title" content="Windows Boot-to-User Process Tree | Abdelrhman Mohamed">
 <meta property="og:description" content="Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.">
 <meta name="theme-color" content="#0d1117">
-<link rel="canonical" href="https://abdo-dfir.github.io/notes/memory_triage_commands/">
+<link rel="canonical" href="https://abdo-dfir.github.io/notes/windwos_process_tree/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Abdelrhman Mohamed">
-<meta property="og:url" content="https://abdo-dfir.github.io/notes/memory_triage_commands/">
+<meta property="og:url" content="https://abdo-dfir.github.io/notes/windwos_process_tree/">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../../fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,11 +43,12 @@
   
   <div class="tags art-tags"><span class="tag att">Cheat Sheet</span><span class="tag">Event Viewer</span><span class="tag">Process Explorer</span></div>
 </div></section>
-<div class="layout no-toc"><div class="wrap">
-  
-  <div class="prose"><h1>Core Windows Process Tree</h1>
-<br><figure><img src="../../assets/notes/windows_process_tree.svg" alt="Windows Boot-to-User Process Tree" loading="lazy"><figcaption>Figure 1: Windows Boot-to-User Process Tree</figcaption></figure>
+<div class="layout"><div class="wrap">
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#core-windows-process-tree" class="on">Core Windows Process Tree</a></li><li><a href="#detailed-windows-process-hierarchy">Detailed Windows Process Hierarchy</a></li></ol></aside>
+  <div class="prose"><h2 id="core-windows-process-tree">Core Windows Process Tree</h2>
+<figure><img src="../../assets/notes/windows_process_tree.svg" alt="Windows Boot-to-User Process Tree" loading="lazy"><figcaption>Figure 1: Windows Boot-to-User Process Tree</figcaption></figure>
 <hr>
+<h2 id="detailed-windows-process-hierarchy">Detailed Windows Process Hierarchy</h2>
 <div class="code"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>System (PID 4)
 ├── Registry
 ├── Memory Compression
@@ -95,9 +96,9 @@
 </article>
 <section class="more"><div class="wrap">
   <div class="head"><h2 class="sec-title">More notes</h2><a class="more-link" href="../../notes/index.html">See all →</a></div>
-  <div class="list"><a class="row" href="../../notes/windows_memory_structures/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="volatility" data-text="windows memory structures reference of the windows kernel structures used to track processes in memory (kpcr, kdbg, eprocess, dtb) and how dkom hides a process, with pslist and psscan for detection. windows forensics cheat sheet volatility">
+  <div class="list"><a class="row" href="../../notes/windows_memory_structures/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="volatility" data-text="windows memory structures reference of the windows kernel structures used to track processes in memory. windows forensics cheat sheet volatility">
   <time datetime="2026-12-15">Dec 2026</time>
-  <span class="t"><strong>Windows Memory Structures</strong><span>Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.</span></span>
+  <span class="t"><strong>Windows Memory Structures</strong><span>Reference of the Windows kernel structures used to track processes in memory.</span></span>
   <span class="cat">Windows Forensics</span>
 </a><a class="row" href="../../notes/windows_process_reference/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows process reference quick reference to common windows processes, their roles, and functions. windows forensics cheat sheet event viewer process explorer">
   <time datetime="2026-12-09">Dec 2026</time>

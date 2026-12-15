@@ -2,7 +2,7 @@
 title: Windows Memory Structures
 date: 2026-12-15
 category: Windows Forensics
-summary: Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.
+summary: Reference of the Windows kernel structures used to track processes in memory.
 topics: [Cheat Sheet]
 tools: [Volatility]
 source: Research note

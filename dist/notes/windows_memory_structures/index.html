@@ -5,9 +5,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Windows Memory Structures | Abdelrhman Mohamed</title>
-<meta name="description" content="Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.">
+<meta name="description" content="Reference of the Windows kernel structures used to track processes in memory.">
 <meta property="og:title" content="Windows Memory Structures | Abdelrhman Mohamed">
-<meta property="og:description" content="Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.">
+<meta property="og:description" content="Reference of the Windows kernel structures used to track processes in memory.">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://abdo-dfir.github.io/notes/windows_memory_structures/">
 <meta property="og:type" content="article">
@@ -39,7 +39,7 @@
   <a class="crumb" href="../../notes/index.html">← Notes</a>
   <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-15">Dec 2026</time><span>2 min read</span><span>Research note</span></div>
   <h1>Windows Memory Structures</h1>
-  <p class="summary">Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.</p>
+  <p class="summary">Reference of the Windows kernel structures used to track processes in memory.</p>
   
   <div class="tags art-tags"><span class="tag att">Cheat Sheet</span><span class="tag">Volatility</span></div>
 </div></section>
@@ -153,7 +153,7 @@ python3 vol.py -f memory.raw windows.psscan</code></pre></div>
   <time datetime="2026-12-09">Dec 2026</time>
   <span class="t"><strong>Windows Process Reference</strong><span>Quick reference to common Windows processes, their roles, and functions.</span></span>
   <span class="cat">Windows Forensics</span>
-</a><a class="row" href="../../notes/memory_triage_commands/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows boot-to-user process tree reference of the windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes. windows forensics cheat sheet event viewer process explorer">
+</a><a class="row" href="../../notes/windwos_process_tree/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows boot-to-user process tree reference of the windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes. windows forensics cheat sheet event viewer process explorer">
   <time datetime="2026-12-05">Dec 2026</time>
   <span class="t"><strong>Windows Boot-to-User Process Tree</strong><span>Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.</span></span>
   <span class="cat">Windows Forensics</span>

@@ -540,6 +540,7 @@ section > .wrap { padding-block: 40px; }
 .prose figure { margin: 0 auto 24px; text-align: center; }
 .prose figure img { display: block; margin-inline: auto; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; transform: scale(1); transform-origin: center; transition: transform .18s ease, border-color .18s ease; }
 .prose figure img:hover, .prose figure img:focus-visible { border-color: var(--accent); transform: scale(1.75); }
+.prose figure img[src*="/assets/notes/"], .prose figure img[src*="/assets/notes/"]:hover, .prose figure img[src*="/assets/notes/"]:focus-visible { transform: none; }
 .prose figcaption { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; font-weight: 500; }
 
 .image-viewer { position: fixed; inset: 0; display: none; flex-direction: column; gap: 16px; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); overflow: hidden; border: 0; background: rgba(10, 14, 20, 0.97); color: #e6edf3; }

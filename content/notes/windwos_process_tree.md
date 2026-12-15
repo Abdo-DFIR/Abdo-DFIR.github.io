@@ -8,13 +8,13 @@ tools: [Event Viewer, Process Explorer]
 source: Research note
 ---
 
-# Core Windows Process Tree
-
-<br>
+## Core Windows Process Tree
 
 ![Windows Boot-to-User Process Tree](/assets/notes/windows_process_tree.svg)
 
 ---
+
+## Detailed Windows Process Hierarchy
 
 ```
 System (PID 4)
