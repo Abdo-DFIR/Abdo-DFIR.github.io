@@ -50,6 +50,12 @@
     </div>
     <div class="activity-screen">
       <ol class="activity-list"><li class="activity-item">
+    <a href="notes/windows_memory_structures/">
+      <span class="activity-meta"><span class="activity-type">NOTE</span><time datetime="2026-12-15">Dec 15, 2026</time></span>
+      <strong>Windows Memory Structures</strong>
+      <span class="activity-summary">Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.</span>
+    </a>
+  </li><li class="activity-item">
     <a href="notes/windows_process_reference/">
       <span class="activity-meta"><span class="activity-type">NOTE</span><time datetime="2026-12-09">Dec 9, 2026</time></span>
       <strong>Windows Process Reference</strong>
@@ -66,12 +72,6 @@
       <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-12-04">Dec 4, 2026</time></span>
       <strong>Hunting PsExec Lateral Movement Artifacts</strong>
       <span class="activity-summary">A threat-hunting investigation using Splunk to identify suspicious PsExec-based lateral movement activity across Windows endpoints.</span>
-    </a>
-  </li><li class="activity-item">
-    <a href="investigations/hunting-suspicious-c2-activity-ingress-tool-transfer/">
-      <span class="activity-meta"><span class="activity-type">INVESTIGATION</span><time datetime="2026-11-25">Nov 25, 2026</time></span>
-      <strong>Hunting Suspicious C2 Activity &amp; Ingress Tool Transfer</strong>
-      <span class="activity-summary">A threat-hunting investigation using Splunk to identify suspicious ingress tool transfer activity on a Windows endpoint.</span>
     </a>
   </li></ol>
     </div>
@@ -105,7 +105,13 @@
   <div class="head"><h2 class="sec-title">Notes</h2><a class="more-link" href="notes/index.html">All notes →</a></div>
   <p class="lede">Technical documentation, forensic artifacts, cheat sheets, tools, and research notes.</p>
   
-  <div class="cases"><article class="case" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows process reference quick reference to common windows processes, their roles, and functions. windows forensics cheat sheet event viewer process explorer">
+  <div class="cases"><article class="case" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="volatility" data-text="windows memory structures reference of the windows kernel structures used to track processes in memory (kpcr, kdbg, eprocess, dtb) and how dkom hides a process, with pslist and psscan for detection. windows forensics cheat sheet volatility">
+  <div class="meta"><span>Windows Forensics</span><span>Dec 2026</span></div>
+  <h3><a href="notes/windows_memory_structures/">Windows Memory Structures</a></h3>
+  <p>Reference of the Windows kernel structures used to track processes in memory (KPCR, KDBG, EPROCESS, DTB) and how DKOM hides a process, with pslist and psscan for detection.</p>
+  
+  <div class="tags"><span class="tag">Cheat Sheet</span></div>
+</article><article class="case" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows process reference quick reference to common windows processes, their roles, and functions. windows forensics cheat sheet event viewer process explorer">
   <div class="meta"><span>Windows Forensics</span><span>Dec 2026</span></div>
   <h3><a href="notes/windows_process_reference/">Windows Process Reference</a></h3>
   <p>Quick reference to common Windows processes, their roles, and functions.</p>
