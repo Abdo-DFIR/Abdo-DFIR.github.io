@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Windows Process Reference | Abdelrhman Mohamed</title>
-<meta name="description" content="Quick reference to common Windows processes, their roles, and functions.">
-<meta property="og:title" content="Windows Process Reference | Abdelrhman Mohamed">
-<meta property="og:description" content="Quick reference to common Windows processes, their roles, and functions.">
+<title>Core Windows Process Reference | Abdelrhman Mohamed</title>
+<meta name="description" content="Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.">
+<meta property="og:title" content="Core Windows Process Reference | Abdelrhman Mohamed">
+<meta property="og:description" content="Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.">
 <meta name="theme-color" content="#0d1117">
 <link rel="canonical" href="https://abdo-dfir.github.io/notes/windows_process_reference/">
 <meta property="og:type" content="article">
@@ -37,198 +37,330 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../notes/index.html">← Notes</a>
-  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-09">Dec 2026</time><span>2 min read</span><span>Research note</span></div>
-  <h1>Windows Process Reference</h1>
-  <p class="summary">Quick reference to common Windows processes, their roles, and functions.</p>
+  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-16">Dec 2026</time><span>8 min read</span><span>Research note</span></div>
+  <h1>Core Windows Process Reference</h1>
+  <p class="summary">Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.</p>
   
   <div class="tags art-tags"><span class="tag att">Cheat Sheet</span><span class="tag">Event Viewer</span><span class="tag">Process Explorer</span></div>
 </div></section>
 <div class="layout"><div class="wrap">
-  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#core-system-processes" class="on">Core System Processes</a></li><li><a href="#user-session-interface">User Session &amp; Interface</a></li><li><a href="#security-related">Security-Related</a></li><li><a href="#networking-rdp">Networking &amp; RDP</a></li><li><a href="#modern-shell-uwp-apps">Modern Shell &amp; UWP Apps</a></li><li><a href="#common-utilities">Common Utilities</a></li></ol></aside>
-  <div class="prose"><h1>Core Windows Processes Cheat Sheet</h1>
-<h2 id="core-system-processes">Core System Processes</h2>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr>
-<th>Process Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>System</code></td>
-<td>Kernel-level operations.</td>
-</tr>
-<tr>
-<td><code>System Idle Process</code></td>
-<td>Shows unused CPU time (not an actual process).</td>
-</tr>
-<tr>
-<td><code>smss.exe</code></td>
-<td>Session Manager – initializes sessions.</td>
-</tr>
-<tr>
-<td><code>csrss.exe</code></td>
-<td>Client/Server Runtime – manages windows and console.</td>
-</tr>
-<tr>
-<td><code>wininit.exe</code></td>
-<td>Starts <code>services.exe</code> and <code>lsass.exe</code>.</td>
-</tr>
-<tr>
-<td><code>services.exe</code></td>
-<td>Controls system services.</td>
-</tr>
-<tr>
-<td><code>lsass.exe</code></td>
-<td>Handles user authentication, local security.</td>
-</tr>
-<tr>
-<td><code>winlogon.exe</code></td>
-<td>Manages user logon and logoff.</td>
-</tr>
-<tr>
-<td><code>svchost.exe</code></td>
-<td>Hosts Windows services (can run multiple times).</td>
-</tr>
-</tbody></table></div>
+  <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#process-tree" class="on">Process Tree</a></li><li><a href="#core-system-processes">Core System Processes</a></li><li><a href="#logon-session-and-interface">Logon, Session and Interface</a></li><li><a href="#services-security-and-hosts">Services, Security and Hosts</a></li><li><a href="#commonly-abused-binaries-lolbins">Commonly Abused Binaries (LOLBins)</a></li><li><a href="#quick-triage-checklist">Quick Triage Checklist</a></li></ol></aside>
+  <div class="prose"><h2 id="process-tree">Process Tree</h2>
+<div class="code code-highlighted"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>System
+├── Registry
+└── smss.exe
+    ├── csrss.exe          (parent smss instance exits)
+    ├── wininit.exe        (parent smss instance exits)
+    │   ├── services.exe
+    │   │   ├── svchost.exe
+    │   │   │   ├── RuntimeBroker.exe, taskhostw.exe
+    │   │   │   └── WmiPrvSE.exe, dllhost.exe
+    │   │   ├── spoolsv.exe
+    │   │   └── MsMpEng.exe
+    │   ├── lsass.exe
+    │   ├── LsaIso.exe     (Credential Guard only)
+    │   └── fontdrvhost.exe
+    └── winlogon.exe       (parent smss instance exits)
+        ├── LogonUI.exe
+        ├── dwm.exe
+        ├── fontdrvhost.exe
+        └── userinit.exe   (exits)
+            └── explorer.exe</code></pre></div>
 <hr>
-<h2 id="user-session-interface">User Session &amp; Interface</h2>
+<h2 id="core-system-processes">Core System Processes</h2>
+<h3 id="system">System</h3>
+<ul>
+<li><strong>Image Path:</strong> N/A (kernel threads, not started from a user-mode executable)</li>
+<li><strong>Parent Process:</strong> None</li>
+<li><strong>Number of Instances:</strong> One</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Boot</li>
+<li><strong>Description:</strong> Hosts kernel-mode threads for the OS and drivers. Always PID 4.</li>
+<li><strong>Red Flags:</strong> PID other than 4, any parent process, more than one instance.</li>
+</ul>
+<h3 id="registry">Registry</h3>
+<ul>
+<li><strong>Image Path:</strong> N/A (minimal process)</li>
+<li><strong>Parent Process:</strong> System</li>
+<li><strong>Number of Instances:</strong> One</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Boot</li>
+<li><strong>Description:</strong> Holds registry hive data in memory (Windows 10 1803 and later).</li>
+<li><strong>Red Flags:</strong> Parent other than System, an executable on disk named <code>Registry.exe</code>.</li>
+</ul>
+<h3 id="smssexe">smss.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\smss.exe</code></li>
+<li><strong>Parent Process:</strong> System</li>
+<li><strong>Number of Instances:</strong> One master instance, plus a temporary child for each new session that exits</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot</li>
+<li><strong>Description:</strong> Session Manager. Creates sessions. Starts <code>csrss.exe</code> and <code>wininit.exe</code> in Session 0, and <code>csrss.exe</code> and <code>winlogon.exe</code> in user sessions.</li>
+<li><strong>Red Flags:</strong> Parent other than System, wrong path, extra instances that do not exit.</li>
+</ul>
+<h3 id="csrssexe">csrss.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\csrss.exe</code></li>
+<li><strong>Parent Process:</strong> Created by an instance of <code>smss.exe</code> that exits (appears orphaned)</li>
+<li><strong>Number of Instances:</strong> Two or more</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot for Sessions 0 and 1; more as sessions are created</li>
+<li><strong>Description:</strong> Client/Server Runtime. Handles process and thread creation support and parts of the Windows subsystem.</li>
+<li><strong>Red Flags:</strong> Misspellings (<code>cssrs.exe</code>, <code>csrsss.exe</code>), wrong path, a visible running parent.</li>
+</ul>
+<h3 id="wininitexe">wininit.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\wininit.exe</code></li>
+<li><strong>Parent Process:</strong> Created by an instance of <code>smss.exe</code> that exits</li>
+<li><strong>Number of Instances:</strong> One</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot</li>
+<li><strong>Description:</strong> Initializes Session 0. Starts <code>services.exe</code>, <code>lsass.exe</code>, <code>fontdrvhost.exe</code> and, with Credential Guard, <code>LsaIso.exe</code>.</li>
+<li><strong>Red Flags:</strong> More than one instance, running outside Session 0.</li>
+</ul>
+<h3 id="servicesexe">services.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\services.exe</code></li>
+<li><strong>Parent Process:</strong> <code>wininit.exe</code></li>
+<li><strong>Number of Instances:</strong> One</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot</li>
+<li><strong>Description:</strong> Service Control Manager. Loads and manages services and auto-start drivers.</li>
+<li><strong>Red Flags:</strong> More than one instance, wrong parent. Check new service installs (Event IDs 7045 and 4697).</li>
+</ul>
+<h3 id="svchostexe">svchost.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\svchost.exe</code> (32-bit copy in <code>SysWOW64</code>)</li>
+<li><strong>Parent Process:</strong> <code>services.exe</code></li>
+<li><strong>Number of Instances:</strong> Many</li>
+<li><strong>User Account:</strong> Local System, Network Service, Local Service, or the logged-on user for per-user services</li>
+<li><strong>Start Time:</strong> Mostly near boot; others start on demand</li>
+<li><strong>Description:</strong> Generic host for DLL-based services. Normally runs with <code>-k &lt;group&gt;</code>.</li>
+<li><strong>Red Flags:</strong> Missing <code>-k</code>, parent other than <code>services.exe</code>, wrong path, misspellings (<code>scvhost.exe</code>), unusual <code>ServiceDll</code>.</li>
+</ul>
+<h3 id="lsassexe">lsass.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\lsass.exe</code></li>
+<li><strong>Parent Process:</strong> <code>wininit.exe</code></li>
+<li><strong>Number of Instances:</strong> One</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot</li>
+<li><strong>Description:</strong> Local Security Authority. Validates credentials, enforces security policy and creates access tokens. A main target for credential theft.</li>
+<li><strong>Red Flags:</strong> More than one instance, unexpected child processes, other processes reading its memory (Sysmon Event ID 10), dump files.</li>
+</ul>
+<h3 id="lsaisoexe">LsaIso.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\LsaIso.exe</code></li>
+<li><strong>Parent Process:</strong> <code>wininit.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or one</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot</li>
+<li><strong>Description:</strong> Isolated LSA. Protects credential secrets using virtualization-based security (Credential Guard).</li>
+<li><strong>Red Flags:</strong> Wrong parent or path, more than one instance.</li>
+</ul>
+<hr>
+<h2 id="logon-session-and-interface">Logon, Session and Interface</h2>
+<h3 id="winlogonexe">winlogon.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\winlogon.exe</code></li>
+<li><strong>Parent Process:</strong> Created by an instance of <code>smss.exe</code> that exits (appears orphaned)</li>
+<li><strong>Number of Instances:</strong> One or more</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Within seconds of boot for Session 1; more for new sessions (RDP, Fast User Switching)</li>
+<li><strong>Description:</strong> Handles interactive logons and logoffs. Launches <code>LogonUI.exe</code>, which collects credentials for validation by <code>lsass.exe</code>. After authentication, the user&#39;s <code>NTUSER.DAT</code> is loaded into HKCU and <code>userinit.exe</code> starts the shell.</li>
+<li><strong>Red Flags:</strong> Modified <code>Shell</code> or <code>Userinit</code> values under <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon</code>.</li>
+</ul>
+<h3 id="logonuiexe">LogonUI.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\LogonUI.exe</code></li>
+<li><strong>Parent Process:</strong> <code>winlogon.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> When a logon or lock screen is shown</li>
+<li><strong>Description:</strong> Displays the logon screen and uses credential providers to collect credentials.</li>
+<li><strong>Red Flags:</strong> Unknown credential provider DLLs, unexpected child processes such as <code>cmd.exe</code>.</li>
+</ul>
+<h3 id="userinitexe">userinit.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\userinit.exe</code></li>
+<li><strong>Parent Process:</strong> <code>winlogon.exe</code></li>
+<li><strong>Number of Instances:</strong> One per logon, short-lived</li>
+<li><strong>User Account:</strong> Logged-on user</li>
+<li><strong>Start Time:</strong> At user logon</li>
+<li><strong>Description:</strong> Runs logon scripts, starts the shell, then exits.</li>
+<li><strong>Red Flags:</strong> Stays running, starts something other than the expected shell.</li>
+</ul>
+<h3 id="explorerexe">explorer.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\explorer.exe</code></li>
+<li><strong>Parent Process:</strong> Created by <code>userinit.exe</code>, which exits</li>
+<li><strong>Number of Instances:</strong> One or more per interactive user</li>
+<li><strong>User Account:</strong> Logged-on user</li>
+<li><strong>Start Time:</strong> At user logon</li>
+<li><strong>Description:</strong> Windows shell: desktop, taskbar, Start and File Explorer. Parent of most user-launched programs.</li>
+<li><strong>Red Flags:</strong> Running from <code>System32</code>, running as SYSTEM, unexpected outbound network connections.</li>
+</ul>
+<h3 id="dwmexe">dwm.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\dwm.exe</code></li>
+<li><strong>Parent Process:</strong> <code>winlogon.exe</code></li>
+<li><strong>Number of Instances:</strong> One per session with a display</li>
+<li><strong>User Account:</strong> <code>Window Manager\DWM-&lt;n&gt;</code></li>
+<li><strong>Start Time:</strong> When the session is created</li>
+<li><strong>Description:</strong> Desktop Window Manager. Composes the desktop.</li>
+<li><strong>Red Flags:</strong> Wrong parent, path or account.</li>
+</ul>
+<h3 id="fontdrvhostexe">fontdrvhost.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\fontdrvhost.exe</code></li>
+<li><strong>Parent Process:</strong> <code>wininit.exe</code> (Session 0) or <code>winlogon.exe</code> (user sessions)</li>
+<li><strong>Number of Instances:</strong> One or more</li>
+<li><strong>User Account:</strong> <code>Font Driver Host\UMFD-&lt;n&gt;</code></li>
+<li><strong>Start Time:</strong> When the session is created</li>
+<li><strong>Description:</strong> User-mode font driver host.</li>
+<li><strong>Red Flags:</strong> Wrong parent, path or account.</li>
+</ul>
+<h3 id="runtimebrokerexe">RuntimeBroker.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\RuntimeBroker.exe</code></li>
+<li><strong>Parent Process:</strong> <code>svchost.exe</code></li>
+<li><strong>Number of Instances:</strong> One or more</li>
+<li><strong>User Account:</strong> Logged-on user</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Brokers permissions for Store (UWP) apps.</li>
+<li><strong>Red Flags:</strong> Wrong parent or path.</li>
+</ul>
+<h3 id="taskhostwexe">taskhostw.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\taskhostw.exe</code></li>
+<li><strong>Parent Process:</strong> <code>svchost.exe</code> (Task Scheduler service)</li>
+<li><strong>Number of Instances:</strong> One or more</li>
+<li><strong>User Account:</strong> Varies with the task</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Hosts DLL-based scheduled tasks.</li>
+<li><strong>Red Flags:</strong> Suspicious task definitions (Event ID 4698, TaskScheduler log ID 106).</li>
+</ul>
+<hr>
+<h2 id="services-security-and-hosts">Services, Security and Hosts</h2>
+<h3 id="spoolsvexe">spoolsv.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\spoolsv.exe</code></li>
+<li><strong>Parent Process:</strong> <code>services.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or one</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> Usually at boot</li>
+<li><strong>Description:</strong> Print Spooler. Abused for privilege escalation (PrintNightmare).</li>
+<li><strong>Red Flags:</strong> Child shells, new or unsigned printer driver DLLs.</li>
+</ul>
+<h3 id="msmpengexe">MsMpEng.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%ProgramData%\Microsoft\Windows Defender\Platform\&lt;version&gt;\MsMpEng.exe</code></li>
+<li><strong>Parent Process:</strong> <code>services.exe</code></li>
+<li><strong>Number of Instances:</strong> One when Defender is active</li>
+<li><strong>User Account:</strong> Local System</li>
+<li><strong>Start Time:</strong> At boot</li>
+<li><strong>Description:</strong> Microsoft Defender Antivirus engine.</li>
+<li><strong>Red Flags:</strong> Unexpectedly stopped, new exclusions (Defender Event ID 5007), protection disabled (5001).</li>
+</ul>
+<h3 id="wmiprvseexe">WmiPrvSE.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\wbem\WmiPrvSE.exe</code></li>
+<li><strong>Parent Process:</strong> <code>svchost.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Local System, Network Service or Local Service</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> WMI Provider Host. Used for management, remote execution and persistence.</li>
+<li><strong>Red Flags:</strong> Spawning <code>cmd.exe</code> or <code>powershell.exe</code>, a common sign of WMI execution.</li>
+</ul>
+<h3 id="dllhostexe">dllhost.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\dllhost.exe</code> (32-bit copy in <code>SysWOW64</code>)</li>
+<li><strong>Parent Process:</strong> <code>svchost.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Varies</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> COM Surrogate. Runs COM objects outside the calling process, normally with <code>/Processid:{GUID}</code>.</li>
+<li><strong>Red Flags:</strong> No <code>/Processid</code> argument, unexpected network connections.</li>
+</ul>
+<h3 id="rdpclipexe">rdpclip.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\rdpclip.exe</code></li>
+<li><strong>Parent Process:</strong> <code>svchost.exe</code> (Remote Desktop Services)</li>
+<li><strong>Number of Instances:</strong> One per RDP session</li>
+<li><strong>User Account:</strong> Logged-on RDP user</li>
+<li><strong>Start Time:</strong> At RDP logon</li>
+<li><strong>Description:</strong> Shares the clipboard between RDP client and host. Useful evidence of RDP activity.</li>
+<li><strong>Red Flags:</strong> Present when RDP use is not expected. Correlate with Event ID 4624, Logon Type 10.</li>
+</ul>
+<hr>
+<h2 id="commonly-abused-binaries-lolbins">Commonly Abused Binaries (LOLBins)</h2>
+<p>These are legitimate, so judge them by parent, command line and network activity. Paths are under <code>%SystemRoot%\System32</code>.</p>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr>
-<th>Process Name</th>
-<th>Description</th>
+<th>Process</th>
+<th>Normal Use</th>
+<th>Red Flags</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>explorer.exe</code></td>
-<td>File Explorer, taskbar, desktop.</td>
+<td><code>cmd.exe</code></td>
+<td>Command shell</td>
+<td>Spawned by Office, browsers, web servers or <code>WmiPrvSE.exe</code></td>
 </tr>
 <tr>
-<td><code>dwm.exe</code></td>
-<td>Desktop Window Manager – visual effects.</td>
+<td><code>WindowsPowerShell\v1.0\powershell.exe</code></td>
+<td>Administration and scripting</td>
+<td><code>-enc</code>, hidden window, download cradles</td>
 </tr>
 <tr>
 <td><code>conhost.exe</code></td>
-<td>Console Host – runs with <code>cmd.exe</code>, <code>powershell.exe</code>.</td>
+<td>Console window host</td>
+<td>Unexpected parent; <code>--headless</code> use</td>
 </tr>
 <tr>
-<td><code>ctfmon.exe</code></td>
-<td>Input services (IME, language bar).</td>
+<td><code>rundll32.exe</code></td>
+<td>Runs DLL exports</td>
+<td>No arguments, DLL in user-writable folder</td>
 </tr>
 <tr>
-<td><code>LogonUI.exe</code></td>
-<td>Handles the login screen.</td>
+<td><code>regsvr32.exe</code></td>
+<td>Registers DLLs</td>
+<td><code>/i:http</code> with <code>scrobj.dll</code></td>
 </tr>
 <tr>
-<td><code>fontdrvhost.exe</code></td>
-<td>Font rendering in user sessions.</td>
+<td><code>mshta.exe</code></td>
+<td>Runs HTA files</td>
+<td>URLs or inline script</td>
 </tr>
 <tr>
-<td><code>taskhostw.exe</code></td>
-<td>Executes scheduled tasks.</td>
+<td><code>wscript.exe</code> / <code>cscript.exe</code></td>
+<td>Script hosts</td>
+<td>Scripts from Temp, Downloads or AppData</td>
 </tr>
 <tr>
-<td><code>taskmgr.exe</code></td>
-<td>Opens Task Manager.</td>
+<td><code>schtasks.exe</code></td>
+<td>Manages scheduled tasks</td>
+<td><code>/create</code> pointing to user-writable paths</td>
+</tr>
+<tr>
+<td><code>certutil.exe</code></td>
+<td>Certificate management</td>
+<td>Downloading or decoding files</td>
 </tr>
 </tbody></table></div>
 <hr>
-<h2 id="security-related">Security-Related</h2>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr>
-<th>Process Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>MsMpEng.exe</code></td>
-<td>Microsoft Defender Antivirus engine.</td>
-</tr>
-<tr>
-<td><code>NisSrv.exe</code></td>
-<td>Defender’s Network Inspection Service.</td>
-</tr>
-<tr>
-<td><code>smartscreen.exe</code></td>
-<td>Windows SmartScreen for app filtering.</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="networking-rdp">Networking &amp; RDP</h2>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr>
-<th>Process Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>rdpclip.exe</code></td>
-<td>Clipboard sync for RDP.</td>
-</tr>
-<tr>
-<td><code>mstsc.exe</code></td>
-<td>Remote Desktop Connection.</td>
-</tr>
-<tr>
-<td><code>lsm.exe</code></td>
-<td>Local Session Manager (RDP sessions).</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="modern-shell-uwp-apps">Modern Shell &amp; UWP Apps</h2>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr>
-<th>Process Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>ShellExperienceHost.exe</code></td>
-<td>Controls Start menu, taskbar.</td>
-</tr>
-<tr>
-<td><code>SearchUI.exe</code> / <code>SearchApp.exe</code></td>
-<td>Cortana or Windows search.</td>
-</tr>
-<tr>
-<td><code>RuntimeBroker.exe</code></td>
-<td>Manages app permissions.</td>
-</tr>
-<tr>
-<td><code>dllhost.exe</code></td>
-<td>COM Surrogate – loads COM DLLs.</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="common-utilities">Common Utilities</h2>
-<div class="tablewrap" tabindex="0"><table>
-<thead>
-<tr>
-<th>Process Name</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>WmiPrvSE.exe</code></td>
-<td>WMI Provider – used in monitoring tools.</td>
-</tr>
-<tr>
-<td><code>msdtc.exe</code></td>
-<td>Microsoft Distributed Transaction Coordinator.</td>
-</tr>
-<tr>
-<td><code>OneDrive.exe</code></td>
-<td>OneDrive client.</td>
-</tr>
-<tr>
-<td><code>notepad.exe</code>, <code>calc.exe</code></td>
-<td>Classic apps.</td>
-</tr>
-</tbody></table></div>
+<h2 id="quick-triage-checklist">Quick Triage Checklist</h2>
+<ol>
+<li><strong>Path:</strong> Is it running from the expected folder?</li>
+<li><strong>Name:</strong> Is it misspelled or using look-alike characters?</li>
+<li><strong>Parent:</strong> Does the parent match the baseline?</li>
+<li><strong>Instances:</strong> Are there too many?</li>
+<li><strong>Account:</strong> Is it running as the expected user?</li>
+<li><strong>Start time:</strong> Did a boot process start much later?</li>
+<li><strong>Signature and command line:</strong> Is it signed, and do the arguments make sense?</li>
+</ol>
+<p><strong>Process creation logs:</strong> Security Event ID 4688 (needs auditing enabled) and Sysmon Event ID 1.</p>
 </div>
 </div></div>
 </article>
