@@ -37,7 +37,7 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../notes/index.html">← Notes</a>
-  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-16">Dec 2026</time><span>8 min read</span><span>Research note</span></div>
+  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-16">Dec 2026</time><span>9 min read</span><span>Research note</span></div>
   <h1>Core Windows Process Reference</h1>
   <p class="summary">Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.</p>
   
@@ -45,7 +45,8 @@
 </div></section>
 <div class="layout"><div class="wrap">
   <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li><a href="#process-tree" class="on">Process Tree</a></li><li><a href="#core-system-processes">Core System Processes</a></li><li><a href="#logon-session-and-interface">Logon, Session and Interface</a></li><li><a href="#services-security-and-hosts">Services, Security and Hosts</a></li><li><a href="#commonly-abused-binaries-lolbins">Commonly Abused Binaries (LOLBins)</a></li><li><a href="#quick-triage-checklist">Quick Triage Checklist</a></li></ol></aside>
-  <div class="prose"><h2 id="process-tree">Process Tree</h2>
+  <div class="prose"><h1>Core Windows Processes Cheat Sheet</h1>
+<h2 id="process-tree">Process Tree</h2>
 <div class="code code-highlighted"><div class="cap"><span class="code-language">text</span><button type="button" class="copy">Copy</button></div><pre tabindex="0"><code>System
 ├── Registry
 └── smss.exe
@@ -294,59 +295,80 @@
 </ul>
 <hr>
 <h2 id="commonly-abused-binaries-lolbins">Commonly Abused Binaries (LOLBins)</h2>
-<p>These are legitimate, so judge them by parent, command line and network activity. Paths are under <code>%SystemRoot%\System32</code>.</p>
+<p>These are legitimate, so judge them by parent, command line and network activity.</p>
+<h3 id="powershellexe">powershell.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe</code></li>
+<li><strong>Parent Process:</strong> Usually <code>explorer.exe</code>, <code>cmd.exe</code> or a management tool</li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Logged-on user, or the account of the launching process</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Scripting and administration shell.</li>
+<li><strong>Red Flags:</strong> <code>-enc</code>, hidden window, download cradles, spawned by Office. Check Event ID 4104 (Script Block Logging).</li>
+</ul>
+<h3 id="cmdexe">cmd.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\cmd.exe</code></li>
+<li><strong>Parent Process:</strong> Usually <code>explorer.exe</code> or a script or management tool</li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Logged-on user, or the account of the launching process</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Windows command shell.</li>
+<li><strong>Red Flags:</strong> Spawned by Office, browsers, web servers or <code>WmiPrvSE.exe</code>; obfuscated commands.</li>
+</ul>
+<h3 id="rundll32exe">rundll32.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\rundll32.exe</code></li>
+<li><strong>Parent Process:</strong> Varies</li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Logged-on user, or the account of the launching process</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Runs functions exported by DLLs.</li>
+<li><strong>Red Flags:</strong> No arguments, DLL in a user-writable folder, <code>comsvcs.dll</code> with <code>MiniDump</code> (LSASS dumping).</li>
+</ul>
+<h3 id="mshtaexe">mshta.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\mshta.exe</code></li>
+<li><strong>Parent Process:</strong> Usually <code>explorer.exe</code></li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Logged-on user, or the account of the launching process</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Runs HTML Application (HTA) files.</li>
+<li><strong>Red Flags:</strong> URLs or inline script, spawning shells.</li>
+</ul>
+<h3 id="regsvr32exe">regsvr32.exe</h3>
+<ul>
+<li><strong>Image Path:</strong> <code>%SystemRoot%\System32\regsvr32.exe</code></li>
+<li><strong>Parent Process:</strong> Varies, often an installer</li>
+<li><strong>Number of Instances:</strong> Zero or more</li>
+<li><strong>User Account:</strong> Logged-on user, or the account of the launching process</li>
+<li><strong>Start Time:</strong> On demand</li>
+<li><strong>Description:</strong> Registers and unregisters COM DLLs.</li>
+<li><strong>Red Flags:</strong> <code>/i:http</code> with <code>scrobj.dll</code>, DLL in a user-writable folder.</li>
+</ul>
+<h3 id="also-watch">Also Watch</h3>
 <div class="tablewrap" tabindex="0"><table>
 <thead>
 <tr>
 <th>Process</th>
-<th>Normal Use</th>
 <th>Red Flags</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>cmd.exe</code></td>
-<td>Command shell</td>
-<td>Spawned by Office, browsers, web servers or <code>WmiPrvSE.exe</code></td>
-</tr>
-<tr>
-<td><code>WindowsPowerShell\v1.0\powershell.exe</code></td>
-<td>Administration and scripting</td>
-<td><code>-enc</code>, hidden window, download cradles</td>
-</tr>
-<tr>
-<td><code>conhost.exe</code></td>
-<td>Console window host</td>
-<td>Unexpected parent; <code>--headless</code> use</td>
-</tr>
-<tr>
-<td><code>rundll32.exe</code></td>
-<td>Runs DLL exports</td>
-<td>No arguments, DLL in user-writable folder</td>
-</tr>
-<tr>
-<td><code>regsvr32.exe</code></td>
-<td>Registers DLLs</td>
-<td><code>/i:http</code> with <code>scrobj.dll</code></td>
-</tr>
-<tr>
-<td><code>mshta.exe</code></td>
-<td>Runs HTA files</td>
-<td>URLs or inline script</td>
-</tr>
-<tr>
 <td><code>wscript.exe</code> / <code>cscript.exe</code></td>
-<td>Script hosts</td>
 <td>Scripts from Temp, Downloads or AppData</td>
 </tr>
 <tr>
 <td><code>schtasks.exe</code></td>
-<td>Manages scheduled tasks</td>
 <td><code>/create</code> pointing to user-writable paths</td>
 </tr>
 <tr>
 <td><code>certutil.exe</code></td>
-<td>Certificate management</td>
-<td>Downloading or decoding files</td>
+<td><code>-urlcache</code> downloads, <code>-decode</code></td>
+</tr>
+<tr>
+<td><code>conhost.exe</code></td>
+<td>Unexpected parent, <code>--headless</code></td>
 </tr>
 </tbody></table></div>
 <hr>

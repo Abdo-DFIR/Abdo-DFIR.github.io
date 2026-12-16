@@ -8,6 +8,8 @@ tools: [Event Viewer, Process Explorer]
 source: Research note
 ---
 
+# Core Windows Processes Cheat Sheet
+
 ## Process Tree
 
 ```text
@@ -269,19 +271,66 @@ System
 
 ## Commonly Abused Binaries (LOLBins)
 
-These are legitimate, so judge them by parent, command line and network activity. Paths are under `%SystemRoot%\System32`.
+These are legitimate, so judge them by parent, command line and network activity.
 
-| Process | Normal Use | Red Flags |
-|---|---|---|
-| `cmd.exe` | Command shell | Spawned by Office, browsers, web servers or `WmiPrvSE.exe` |
-| `WindowsPowerShell\v1.0\powershell.exe` | Administration and scripting | `-enc`, hidden window, download cradles |
-| `conhost.exe` | Console window host | Unexpected parent; `--headless` use |
-| `rundll32.exe` | Runs DLL exports | No arguments, DLL in user-writable folder |
-| `regsvr32.exe` | Registers DLLs | `/i:http` with `scrobj.dll` |
-| `mshta.exe` | Runs HTA files | URLs or inline script |
-| `wscript.exe` / `cscript.exe` | Script hosts | Scripts from Temp, Downloads or AppData |
-| `schtasks.exe` | Manages scheduled tasks | `/create` pointing to user-writable paths |
-| `certutil.exe` | Certificate management | Downloading or decoding files |
+### powershell.exe
+
+- **Image Path:** `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`
+- **Parent Process:** Usually `explorer.exe`, `cmd.exe` or a management tool
+- **Number of Instances:** Zero or more
+- **User Account:** Logged-on user, or the account of the launching process
+- **Start Time:** On demand
+- **Description:** Scripting and administration shell.
+- **Red Flags:** `-enc`, hidden window, download cradles, spawned by Office. Check Event ID 4104 (Script Block Logging).
+
+### cmd.exe
+
+- **Image Path:** `%SystemRoot%\System32\cmd.exe`
+- **Parent Process:** Usually `explorer.exe` or a script or management tool
+- **Number of Instances:** Zero or more
+- **User Account:** Logged-on user, or the account of the launching process
+- **Start Time:** On demand
+- **Description:** Windows command shell.
+- **Red Flags:** Spawned by Office, browsers, web servers or `WmiPrvSE.exe`; obfuscated commands.
+
+### rundll32.exe
+
+- **Image Path:** `%SystemRoot%\System32\rundll32.exe`
+- **Parent Process:** Varies
+- **Number of Instances:** Zero or more
+- **User Account:** Logged-on user, or the account of the launching process
+- **Start Time:** On demand
+- **Description:** Runs functions exported by DLLs.
+- **Red Flags:** No arguments, DLL in a user-writable folder, `comsvcs.dll` with `MiniDump` (LSASS dumping).
+
+### mshta.exe
+
+- **Image Path:** `%SystemRoot%\System32\mshta.exe`
+- **Parent Process:** Usually `explorer.exe`
+- **Number of Instances:** Zero or more
+- **User Account:** Logged-on user, or the account of the launching process
+- **Start Time:** On demand
+- **Description:** Runs HTML Application (HTA) files.
+- **Red Flags:** URLs or inline script, spawning shells.
+
+### regsvr32.exe
+
+- **Image Path:** `%SystemRoot%\System32\regsvr32.exe`
+- **Parent Process:** Varies, often an installer
+- **Number of Instances:** Zero or more
+- **User Account:** Logged-on user, or the account of the launching process
+- **Start Time:** On demand
+- **Description:** Registers and unregisters COM DLLs.
+- **Red Flags:** `/i:http` with `scrobj.dll`, DLL in a user-writable folder.
+
+### Also Watch
+
+| Process | Red Flags |
+|---|---|
+| `wscript.exe` / `cscript.exe` | Scripts from Temp, Downloads or AppData |
+| `schtasks.exe` | `/create` pointing to user-writable paths |
+| `certutil.exe` | `-urlcache` downloads, `-decode` |
+| `conhost.exe` | Unexpected parent, `--headless` |
 
 ---
 
