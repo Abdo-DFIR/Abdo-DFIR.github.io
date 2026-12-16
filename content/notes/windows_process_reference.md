@@ -344,4 +344,15 @@ These are legitimate, so judge them by parent, command line and network activity
 6. **Start time:** Did a boot process start much later?
 7. **Signature and command line:** Is it signed, and do the arguments make sense?
 
-**Process creation logs:** Security Event ID 4688 (needs auditing enabled) and Sysmon Event ID 1.
+_**Process creation logs:** Security Event ID 4688 (needs auditing enabled) and Sysmon Event ID 1._
+
+## Lookup Resources
+ 
+| Resource | Description |
+|---|---|
+| [**EchoTrail Insights**](https://www.echotrail.io) | Investigate process names and hashes, including common execution paths, parent processes, and child processes. |
+| [**LOLBAS**](https://lolbas-project.github.io) | Identify how legitimate Windows binaries can be abused for malicious purposes. |
+| [**xCyclopedia**](https://strontic.github.io/xcyclopedia/) | Look up Windows executables, file hashes, and command-line reference information. |
+| [**Winbindex**](https://github.com/m417z/winbindex) | Find Windows binary versions and their corresponding hashes. |
+| [**LOLDrivers**](https://github.com/magicsword-io/LOLDrivers) | Identify known vulnerable and malicious Windows drivers. |
+| [**SANS Hunt Evil Poster**](https://share.ialab.dsu.edu/CAE_Workshops/2019/Incident%20Response/Supplementary%20Material/SANS_Poster_2018_Hunt_Evil_FINAL.pdf) | Reference normal Windows process behavior and identify potentially suspicious activity. |
