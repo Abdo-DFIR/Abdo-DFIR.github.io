@@ -76,7 +76,7 @@ System
 - **Number of Instances:** Two or more
 - **User Account:** Local System
 - **Start Time:** Within seconds of boot for Sessions 0 and 1; more as sessions are created
-- **Description:** Client/Server Runtime. Handles process and thread creation support and parts of the Windows subsystem.
+- **Description:** Client/Server Runtime. Handles creating and deleting processes and threads
 - **Red Flags:** Misspellings (`cssrs.exe`, `csrsss.exe`), wrong path, a visible running parent.
 
 ### wininit.exe (Windows Initialization Process)
@@ -254,7 +254,7 @@ System
 - **Number of Instances:** Zero or more
 - **User Account:** Varies
 - **Start Time:** On demand
-- **Description:** COM Surrogate. Runs COM objects outside the calling process, normally with `/Processid:{GUID}`.
+- **Description:** Acts as an isolated wrapper to run DLL-based COM objects outside the calling program.
 - **Red Flags:** No `/Processid` argument, unexpected network connections.
 
 ### rdpclip.exe (RDP Clipboard Monitor)
