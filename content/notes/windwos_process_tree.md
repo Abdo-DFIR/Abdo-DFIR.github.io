@@ -1,6 +1,6 @@
 ---
 title: Windows Boot-to-User Process Tree
-date: 2026-12-05
+date: 2026-12-02
 category: Windows Forensics
 summary: Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.
 topics: [Cheat Sheet]

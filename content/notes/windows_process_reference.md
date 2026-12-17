@@ -1,6 +1,6 @@
 ---
 title: Core Windows Process Reference
-date: 2026-12-16
+date: 2026-12-03
 category: Windows Forensics
 summary: Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.
 topics: [Cheat Sheet]

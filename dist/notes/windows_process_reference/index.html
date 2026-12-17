@@ -37,7 +37,7 @@
 <article>
 <section class="arthead"><div class="wrap">
   <a class="crumb" href="../../notes/index.html">← Notes</a>
-  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-16">Dec 2026</time><span>10 min read</span><span>Research note</span></div>
+  <div class="kicker"><span class="cat">Windows Forensics</span><time datetime="2026-12-03">Dec 2026</time><span>10 min read</span><span>Research note</span></div>
   <h1>Core Windows Process Reference</h1>
   <p class="summary">Baseline of important Windows processes with path, parent, instances, account, start time, role and hunting red flags.</p>
   
@@ -106,7 +106,7 @@
 <li><strong>Number of Instances:</strong> Two or more</li>
 <li><strong>User Account:</strong> Local System</li>
 <li><strong>Start Time:</strong> Within seconds of boot for Sessions 0 and 1; more as sessions are created</li>
-<li><strong>Description:</strong> Client/Server Runtime. Handles process and thread creation support and parts of the Windows subsystem.</li>
+<li><strong>Description:</strong> Client/Server Runtime. Handles creating and deleting processes and threads</li>
 <li><strong>Red Flags:</strong> Misspellings (<code>cssrs.exe</code>, <code>csrsss.exe</code>), wrong path, a visible running parent.</li>
 </ul>
 <h3 id="wininitexe-windows-initialization-process">wininit.exe (Windows Initialization Process)</h3>
@@ -280,7 +280,7 @@
 <li><strong>Number of Instances:</strong> Zero or more</li>
 <li><strong>User Account:</strong> Varies</li>
 <li><strong>Start Time:</strong> On demand</li>
-<li><strong>Description:</strong> COM Surrogate. Runs COM objects outside the calling process, normally with <code>/Processid:{GUID}</code>.</li>
+<li><strong>Description:</strong> Acts as an isolated wrapper to run DLL-based COM objects outside the calling program.</li>
 <li><strong>Red Flags:</strong> No <code>/Processid</code> argument, unexpected network connections.</li>
 </ul>
 <h3 id="rdpclipexe-rdp-clipboard-monitor">rdpclip.exe (RDP Clipboard Monitor)</h3>
@@ -421,12 +421,16 @@
 </article>
 <section class="more"><div class="wrap">
   <div class="head"><h2 class="sec-title">More notes</h2><a class="more-link" href="../../notes/index.html">See all →</a></div>
-  <div class="list"><a class="row" href="../../notes/windows_memory_structures/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="volatility" data-text="windows memory structures reference of the windows kernel structures used to track processes in memory. windows forensics cheat sheet volatility">
+  <div class="list"><a class="row" href="../../notes/sysmon_event_id_cheatsheet/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="sysmon,event viewer,process explorer" data-text="sysmon event id cheat sheet a practical reference to sysmon event ids, their descriptions, and their applications in detecting suspicious activity during windows investigations. windows forensics cheat sheet sysmon event viewer process explorer">
+  <time datetime="2026-12-17">Dec 2026</time>
+  <span class="t"><strong>Sysmon Event ID Cheat Sheet</strong><span>A practical reference to Sysmon Event IDs, their descriptions, and their applications in detecting suspicious activity during Windows investigations.</span></span>
+  <span class="cat">Windows Forensics</span>
+</a><a class="row" href="../../notes/windows_memory_structures/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="volatility" data-text="windows memory structures reference of the windows kernel structures used to track processes in memory. windows forensics cheat sheet volatility">
   <time datetime="2026-12-15">Dec 2026</time>
   <span class="t"><strong>Windows Memory Structures</strong><span>Reference of the Windows kernel structures used to track processes in memory.</span></span>
   <span class="cat">Windows Forensics</span>
 </a><a class="row" href="../../notes/windwos_process_tree/" data-category="Windows Forensics" data-tags="Cheat Sheet" data-tools="event viewer,process explorer" data-text="windows boot-to-user process tree reference of the windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes. windows forensics cheat sheet event viewer process explorer">
-  <time datetime="2026-12-05">Dec 2026</time>
+  <time datetime="2026-12-02">Dec 2026</time>
   <span class="t"><strong>Windows Boot-to-User Process Tree</strong><span>Reference of the Windows process hierarchy from system initialization to interactive user logon, including key system and user-session processes.</span></span>
   <span class="cat">Windows Forensics</span>
 </a></div>
